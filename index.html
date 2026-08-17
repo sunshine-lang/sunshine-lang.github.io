@@ -9,54 +9,43 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* ===== 设计变量（参考 visitors.now 的设计系统）===== */
+    /* ===== 设计令牌 ===== */
     :root {
-      --background: #fff;
+      --background: #ffffff;
       --background-subtle: #fafafa;
-      --bg-1: #fff;
       --bg-2: #f5f5f5;
       --bg-3: #f0f0f0;
-      --bg-4: #e8e8e8;
-      --fg-1: #b3b3b3;
-      --fg-2: #999;
-      --fg-3: #666;
-      --fg-4: #181925;
-      --bg-a1: #00000008;
-      --bg-a2: #0000000d;
-      --bg-a3: #00000014;
-      --purple-1: #f1f1fe;
-      --purple-2: #dad9fc;
-      --purple-3: #b5b3f9;
-      --purple-4: #918df6;
-      --purple-a1: #918df614;
-      --purple-a2: #918df629;
-      --sky-4: #2c78fc;
-      --radius-4: 8px;
-      --radius-6: 16px;
-      --shadow-1: 0px 1px 1px rgba(0, 0, 0, 0.08), 0px 0px 0px 1px rgba(0, 0, 0, 0.05);
+      --bg-4: #e4e4e7;
+      --fg-1: #737373;      /* 次要/页脚文字 4.6:1 */
+      --fg-2: #525252;      /* 辅助文字 7.4:1 */
+      --fg-3: #3f3f46;      /* 正文 10.5:1 */
+      --fg-4: #18181b;      /* 标题 16:1 */
+      --accent: #7c3aed;    /* 主按钮填充，白字 4.7:1 */
+      --accent-ink: #6d28d9;/* 浅色底上的强调文字 5.4:1 */
+      --accent-soft: #f5f3ff;/* 强调色浅底 */
+      --grad-a: #7c3aed;
+      --grad-b: #2563eb;
+      --ring: #7c3aed;
+      --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.05);
     }
 
     .dark {
       --background: #14141f;
       --background-subtle: #181925;
-      --bg-1: #181925;
       --bg-2: #212131;
       --bg-3: #2b2c3b;
-      --bg-4: #333447;
-      --fg-1: #73748c;
-      --fg-2: #9192a1;
-      --fg-3: #bbbcc3;
-      --fg-4: #eaeaeb;
-      --bg-a1: #cccfff14;
-      --bg-a2: #cccfff1a;
-      --bg-a3: #cccfff24;
-      --purple-1: #05042f;
-      --purple-2: #080547;
-      --purple-3: #1710d5;
-      --purple-4: #9580ff;
-      --purple-a1: #918df614;
-      --purple-a2: #918df629;
-      --shadow-1: 0px 1px 1px rgba(0, 0, 0, 0.08), inset 0px 0px 0px 1px rgba(255, 255, 255, 0.1);
+      --bg-4: #3f4053;
+      --fg-1: #82838f;
+      --fg-2: #a0a1ad;
+      --fg-3: #c7c8d1;
+      --fg-4: #f0f0f3;
+      --accent: #7c3aed;
+      --accent-ink: #a78bfa;
+      --accent-soft: #1e1b3a;
+      --grad-a: #8b5cf6;
+      --grad-b: #60a5fa;
+      --ring: #8b5cf6;
+      --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
     }
 
     * {
@@ -67,6 +56,7 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 96px; /* 固定导航遮挡补偿 */
     }
 
     body {
@@ -75,11 +65,11 @@
       background: var(--background);
       color: var(--fg-3);
       line-height: 1.6;
-      letter-spacing: -0.02em;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       overflow-x: hidden;
       transition: background 0.3s, color 0.3s;
+      touch-action: manipulation; /* 消除移动端 300ms 点击延迟 */
     }
 
     a {
@@ -92,22 +82,36 @@
       display: block;
     }
 
+    /* 统一的键盘焦点环 */
+    :focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    /* 统一图标 */
+    .icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
     /* ===== 悬浮胶囊导航栏 ===== */
     .nav {
       position: fixed;
-      top: 32px;
+      top: 28px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 99;
       background: var(--background);
       backdrop-filter: blur(12px);
-      border-radius: 24px;
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 999px;
       box-shadow: var(--shadow-1);
-      overflow: hidden;
       display: flex;
       align-items: center;
       gap: 2px;
-      padding: 4px;
+      padding: 6px;
       max-width: calc(100% - 32px);
     }
 
@@ -115,31 +119,33 @@
       display: flex;
       align-items: center;
       gap: 2px;
-      padding: 0 12px;
     }
 
     .nav-logo {
       font-weight: 800;
       font-size: 1.05rem;
       color: var(--fg-4);
-      padding: 8px 14px 8px 10px;
-      margin-right: 6px;
-      letter-spacing: -0.03em;
+      padding: 12px 14px 12px 16px;
+      margin-right: 4px;
+      letter-spacing: -0.02em;
       white-space: nowrap;
     }
 
     .nav-logo .dot {
-      color: var(--purple-4);
+      color: var(--accent);
     }
 
     .nav a.nav-link {
-      padding: 8px 14px;
+      padding: 12px 16px;
       font-size: 0.9rem;
       font-weight: 500;
       color: var(--fg-3);
       border-radius: 999px;
-      transition: all 0.2s;
+      transition: color 0.2s, background 0.2s;
       white-space: nowrap;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
     }
 
     .nav a.nav-link:hover {
@@ -149,16 +155,20 @@
 
     .nav a.nav-link.active {
       color: var(--fg-4);
+      background: var(--bg-2);
     }
 
     .nav-cta {
-      padding: 8px 18px;
+      padding: 12px 20px;
       font-size: 0.9rem;
       font-weight: 600;
       color: #fff;
-      background: var(--purple-4);
+      background: var(--accent);
       border-radius: 999px;
       white-space: nowrap;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
       transition: opacity 0.2s, transform 0.15s;
       margin-left: 4px;
     }
@@ -168,7 +178,7 @@
     }
 
     .nav-cta:active {
-      transform: scale(0.99);
+      transform: scale(0.98);
     }
 
     .theme-toggle {
@@ -176,16 +186,27 @@
       background: transparent;
       color: var(--fg-3);
       cursor: pointer;
-      font-size: 1.05rem;
-      padding: 6px 10px;
+      width: 44px;
+      height: 44px;
       border-radius: 999px;
-      transition: background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
       margin-left: 2px;
+      flex-shrink: 0;
     }
 
     .theme-toggle:hover {
       background: var(--bg-2);
+      color: var(--fg-4);
     }
+
+    /* 主题切换图标显隐 */
+    .theme-toggle .icon-moon { display: block; }
+    .theme-toggle .icon-sun { display: none; }
+    .dark .theme-toggle .icon-moon { display: none; }
+    .dark .theme-toggle .icon-sun { display: block; }
 
     /* ===== Hero ===== */
     .hero {
@@ -193,34 +214,37 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 160px 20px 72px;
+      padding: 164px 20px 72px;
     }
 
     .hero .avatar {
       width: 88px;
       height: 88px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--purple-4), var(--purple-3));
+      background: linear-gradient(135deg, var(--grad-a), var(--grad-b));
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2.2rem;
-      font-weight: 700;
       color: #fff;
       margin-bottom: 28px;
-      box-shadow: 0 8px 24px var(--purple-a2);
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.25);
+    }
+
+    .hero .avatar .icon {
+      width: 40px;
+      height: 40px;
     }
 
     .hero .eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-size: 0.85rem;
       font-weight: 600;
       color: var(--fg-2);
       background: var(--bg-2);
       border: 1px solid var(--bg-4);
-      padding: 6px 14px;
+      padding: 8px 16px;
       border-radius: 999px;
       margin-bottom: 20px;
     }
@@ -229,27 +253,26 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #33c758;
-      animation: pulse 2s ease-in-out infinite;
+      background: #16a34a;
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
     }
 
     .hero h1 {
       font-size: clamp(2.6rem, 6vw, 4rem);
       font-weight: 800;
       color: var(--fg-4);
-      letter-spacing: -0.035em;
+      letter-spacing: -0.03em;
       line-height: 1.1;
       text-wrap: balance;
       max-width: 800px;
     }
 
     .hero h1 .gradient {
-      background: linear-gradient(135deg, var(--purple-4), var(--sky-4));
+      background: linear-gradient(135deg, var(--grad-a), var(--grad-b));
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -284,32 +307,41 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 13px 26px;
+      padding: 14px 26px;
       border-radius: 999px;
       font-size: 0.95rem;
       font-weight: 600;
-      transition: all 0.2s;
+      min-height: 48px;
       cursor: pointer;
+      transition: opacity 0.2s, background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .btn .icon {
+      width: 18px;
+      height: 18px;
     }
 
     .btn-primary {
-      background: var(--purple-4);
+      background: var(--accent);
       color: #fff;
     }
 
     .btn-primary:hover {
       opacity: 0.9;
-      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
     }
 
     .btn-secondary {
-      background: var(--bg-a1);
+      background: var(--background);
       color: var(--fg-3);
       border: 1px solid var(--bg-4);
     }
 
     .btn-secondary:hover {
-      background: var(--bg-a2);
+      background: var(--bg-2);
       color: var(--fg-4);
     }
 
@@ -331,10 +363,10 @@
     .section-head .label {
       font-size: 0.85rem;
       font-weight: 600;
-      color: var(--purple-4);
-      background: var(--purple-a1);
+      color: var(--accent-ink);
+      background: var(--accent-soft);
       display: inline-block;
-      padding: 6px 14px;
+      padding: 6px 16px;
       border-radius: 999px;
       margin-bottom: 16px;
     }
@@ -343,7 +375,7 @@
       font-size: clamp(1.9rem, 4vw, 2.6rem);
       font-weight: 800;
       color: var(--fg-4);
-      letter-spacing: -0.03em;
+      letter-spacing: -0.025em;
       text-wrap: balance;
     }
 
@@ -371,12 +403,12 @@
       border: 1px solid var(--bg-4);
       border-radius: 20px;
       padding: 28px;
-      transition: all 0.25s;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
     }
 
     .about-card:hover {
       transform: translateY(-4px);
-      border-color: var(--purple-3);
+      border-color: var(--accent);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
     }
 
@@ -384,15 +416,15 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
-    .about-card .icon {
+    .about-card .icon-wrap {
       width: 48px;
       height: 48px;
       border-radius: 14px;
-      background: var(--purple-a1);
+      background: var(--accent-soft);
+      color: var(--accent-ink);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.4rem;
       margin-bottom: 20px;
     }
 
@@ -423,31 +455,28 @@
     .skill-chip {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       background: var(--background);
       border: 1px solid var(--bg-4);
       border-radius: 999px;
-      padding: 12px 22px;
+      padding: 12px 20px;
       font-weight: 600;
       font-size: 0.95rem;
       color: var(--fg-3);
-      transition: all 0.2s;
-      cursor: default;
+      transition: border-color 0.2s, background 0.2s;
     }
 
     .skill-chip:hover {
-      border-color: var(--purple-3);
-      color: var(--fg-4);
-      background: var(--purple-a1);
-      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
 
     .skill-chip .level {
       font-size: 0.75rem;
       font-weight: 700;
-      color: var(--purple-4);
-      background: var(--purple-a1);
-      padding: 2px 8px;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      padding: 3px 10px;
       border-radius: 999px;
     }
 
@@ -467,14 +496,14 @@
       border: 1px solid var(--bg-4);
       border-radius: 20px;
       overflow: hidden;
-      transition: all 0.25s;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
       display: flex;
       flex-direction: column;
     }
 
     .project-card:hover {
       transform: translateY(-4px);
-      border-color: var(--purple-3);
+      border-color: var(--accent);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.07);
     }
 
@@ -484,12 +513,18 @@
 
     .project-thumb {
       height: 180px;
-      background: linear-gradient(135deg, var(--purple-a1), var(--purple-a2));
+      background: linear-gradient(135deg, var(--accent-soft), var(--background));
       border-bottom: 1px solid var(--bg-4);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 3rem;
+      color: var(--accent-ink);
+    }
+
+    .project-thumb .icon {
+      width: 52px;
+      height: 52px;
+      stroke-width: 1.5;
     }
 
     .project-body {
@@ -552,7 +587,7 @@
       font-size: clamp(1.8rem, 4vw, 2.4rem);
       font-weight: 800;
       color: var(--fg-4);
-      letter-spacing: -0.03em;
+      letter-spacing: -0.025em;
       text-wrap: balance;
       max-width: 460px;
     }
@@ -592,37 +627,49 @@
       font-weight: 600;
       font-size: 0.95rem;
       color: var(--fg-3);
-      transition: all 0.2s;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .contact-item .icon {
+      color: var(--accent-ink);
     }
 
     .contact-item:hover {
-      border-color: var(--purple-3);
-      color: var(--fg-4);
+      border-color: var(--accent);
     }
 
     .social-row {
       display: flex;
-      gap: 14px;
+      gap: 12px;
       justify-content: center;
+      flex-wrap: wrap;
     }
 
     .social-row a {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 999px;
       background: var(--background);
       border: 1px solid var(--bg-4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.4rem;
-      transition: all 0.2s;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--fg-3);
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+
+    .social-row a .icon {
+      width: 20px;
+      height: 20px;
     }
 
     .social-row a:hover {
       transform: translateY(-3px);
-      border-color: var(--purple-3);
-      background: var(--purple-a1);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--fg-4);
     }
 
     /* ===== 页脚 ===== */
@@ -636,37 +683,109 @@
     }
 
     footer .heart {
-      color: var(--purple-4);
+      color: var(--accent);
     }
 
     /* ===== 响应式 ===== */
     @media (max-width: 640px) {
       .nav {
-        top: 16px;
+        top: 14px;
       }
       .nav-logo {
         font-size: 0.95rem;
+        padding-right: 8px;
       }
       .nav a.nav-link {
-        padding: 7px 10px;
+        padding: 12px 10px;
         font-size: 0.82rem;
       }
       .nav-cta {
-        padding: 7px 14px;
+        padding: 12px 14px;
         font-size: 0.82rem;
       }
       .hero {
-        padding-top: 128px;
+        padding-top: 132px;
       }
       .nav-link.hide-sm {
         display: none;
       }
     }
+
+    /* ===== 减少动效偏好 ===== */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .hero .eyebrow .pulse {
+        animation: none;
+        opacity: 1;
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- 内联 SVG 图标精灵（统一图标集） -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+    </symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+    </symbol>
+    <symbol id="icon-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+    </symbol>
+    <symbol id="icon-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/>
+    </symbol>
+    <symbol id="icon-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+    </symbol>
+    <symbol id="icon-smartphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>
+    </symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
+    </symbol>
+    <symbol id="icon-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>
+    </symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+    </symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+    </symbol>
+    <symbol id="icon-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+    </symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>
+    </symbol>
+    <symbol id="icon-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 3 14 9-14 9V3Z"/>
+    </symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+    </symbol>
+  </svg>
+
   <!-- 悬浮胶囊导航 -->
-  <nav class="nav">
+  <nav class="nav" aria-label="主导航">
     <div class="nav-inner">
       <span class="nav-logo">我的主页<span class="dot">.</span></span>
       <a href="#about" class="nav-link">关于</a>
@@ -674,14 +793,19 @@
       <a href="#projects" class="nav-link">项目</a>
       <a href="#contact" class="nav-link hide-sm">联系</a>
       <a href="#contact" class="nav-cta">联系我</a>
-      <button class="theme-toggle" id="themeToggle" aria-label="切换主题" title="切换深色/浅色">🌙</button>
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深色/浅色模式">
+        <svg class="icon icon-moon" aria-hidden="true"><use href="#icon-moon"/></svg>
+        <svg class="icon icon-sun" aria-hidden="true"><use href="#icon-sun"/></svg>
+      </button>
     </div>
   </nav>
 
   <!-- Hero -->
-  <header class="hero">
-    <div class="avatar">我</div>
-    <span class="eyebrow"><span class="pulse"></span> 正在寻找新的机会</span>
+  <header class="hero" id="home">
+    <div class="avatar">
+      <svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg>
+    </div>
+    <span class="eyebrow"><span class="pulse" aria-hidden="true"></span> 正在寻找新的机会</span>
     <h1>你好，我是<span class="gradient">你的名字</span></h1>
     <p class="subtitle">全栈开发者 · 热爱创造优雅的软件</p>
     <p class="intro">
@@ -689,7 +813,9 @@
       用代码解决真实世界的问题。
     </p>
     <div class="btn-row">
-      <a href="#projects" class="btn btn-primary">查看我的作品 →</a>
+      <a href="#projects" class="btn btn-primary">查看我的作品
+        <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+      </a>
       <a href="#about" class="btn btn-secondary">了解更多</a>
     </div>
   </header>
@@ -704,17 +830,23 @@
       </div>
       <div class="about-grid">
         <div class="about-card">
-          <div class="icon">🎯</div>
+          <div class="icon-wrap">
+            <svg class="icon" aria-hidden="true"><use href="#icon-target"/></svg>
+          </div>
           <h3>我的目标</h3>
           <p>成为一名优秀的工程师，用技术创造真实价值，让世界因代码而更美好。</p>
         </div>
         <div class="about-card">
-          <div class="icon">💡</div>
+          <div class="icon-wrap">
+            <svg class="icon" aria-hidden="true"><use href="#icon-sparkles"/></svg>
+          </div>
           <h3>我的热情</h3>
           <p>热爱开源与分享，享受将复杂问题拆解并优雅解决的过程，保持好奇心。</p>
         </div>
         <div class="about-card">
-          <div class="icon">🚀</div>
+          <div class="icon-wrap">
+            <svg class="icon" aria-hidden="true"><use href="#icon-rocket"/></svg>
+          </div>
           <h3>我的经历</h3>
           <p>参与过多个产品的设计与实现，始终追求极致的用户体验与代码质量。</p>
         </div>
@@ -754,7 +886,9 @@
       </div>
       <div class="projects-grid">
         <div class="project-card">
-          <div class="project-thumb">📱</div>
+          <div class="project-thumb">
+            <svg class="icon" aria-hidden="true"><use href="#icon-smartphone"/></svg>
+          </div>
           <div class="project-body">
             <h3>移动应用</h3>
             <p>一款跨平台移动应用，提供流畅的用户体验与丰富的功能，获得用户广泛好评。</p>
@@ -765,7 +899,9 @@
           </div>
         </div>
         <div class="project-card">
-          <div class="project-thumb">🌐</div>
+          <div class="project-thumb">
+            <svg class="icon" aria-hidden="true"><use href="#icon-globe"/></svg>
+          </div>
           <div class="project-body">
             <h3>Web 平台</h3>
             <p>高性能 Web 应用平台，支持实时协作与数据可视化，服务数万名用户。</p>
@@ -777,7 +913,9 @@
           </div>
         </div>
         <div class="project-card">
-          <div class="project-thumb">🤖</div>
+          <div class="project-thumb">
+            <svg class="icon" aria-hidden="true"><use href="#icon-bot"/></svg>
+          </div>
           <div class="project-body">
             <h3>AI 工具</h3>
             <p>基于大语言模型的智能工具，帮助用户自动化处理日常工作，提升效率。</p>
@@ -814,52 +952,85 @@
         <p>通过以下方式找到我。</p>
       </div>
       <div class="contact-list">
-        <div class="contact-item">📧 your@email.com</div>
-        <div class="contact-item">📱 138-0000-0000</div>
-        <div class="contact-item">📍 中国 · 北京</div>
+        <div class="contact-item">
+          <svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg>
+          your@email.com
+        </div>
+        <div class="contact-item">
+          <svg class="icon" aria-hidden="true"><use href="#icon-phone"/></svg>
+          138-0000-0000
+        </div>
+        <div class="contact-item">
+          <svg class="icon" aria-hidden="true"><use href="#icon-map-pin"/></svg>
+          中国 · 北京
+        </div>
       </div>
       <div class="social-row">
-        <a href="#" title="GitHub">🐙</a>
-        <a href="#" title="微信">💬</a>
-        <a href="#" title="微博">📣</a>
-        <a href="#" title="B站">📺</a>
+        <a href="https://github.com/sunshine-lang" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+          GitHub
+        </a>
+        <a href="mailto:your@email.com">
+          <svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg>
+          邮箱
+        </a>
+        <a href="#" aria-label="微信">
+          <svg class="icon" aria-hidden="true"><use href="#icon-message"/></svg>
+          微信
+        </a>
+        <a href="#" aria-label="哔哩哔哩">
+          <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>
+          B站
+        </a>
       </div>
     </div>
   </section>
 
   <footer>
-    © 2024 我的个人主页 · 用<span class="heart">❤</span>构建
+    © 2024 我的个人主页 · 用<span class="heart"><svg class="icon" style="width:14px;height:14px;display:inline-block;vertical-align:-2px" aria-hidden="true"><use href="#icon-heart"/></svg></span>构建
   </footer>
 
   <script>
     // 深色/浅色主题切换
     const toggle = document.getElementById('themeToggle');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const STORAGE_KEY = 'theme';
 
     function applyTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
-      toggle.textContent = dark ? '☀️' : '🌙';
     }
 
-    // 初始：跟随系统
-    applyTheme(prefersDark.matches);
+    // 优先读取本地存储，其次跟随系统
+    let saved = null;
+    try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    const dark = saved === null ? prefersDark.matches : saved === 'dark';
+    applyTheme(dark);
 
     toggle.addEventListener('click', () => {
       const isDark = document.documentElement.classList.contains('dark');
       applyTheme(!isDark);
+      try { localStorage.setItem(STORAGE_KEY, !isDark ? 'dark' : 'light'); } catch (e) {}
+    });
+
+    // 系统主题变化时（未手动设置过才跟随）
+    prefersDark.addEventListener('change', (e) => {
+      try { if (localStorage.getItem(STORAGE_KEY) === null) applyTheme(e.matches); } catch (err) {}
     });
 
     // 滚动时高亮导航当前区块
-    const sections = document.querySelectorAll('section[id], header.hero');
+    const sections = document.querySelectorAll('section[id], header[id]');
     const navLinks = document.querySelectorAll('.nav-link');
-    const observer = new IntersectionObserver((entries) => {
+    const sectionObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          navLinks.forEach((l) => l.classList.remove('active'));
+          const id = entry.target.id;
+          navLinks.forEach((l) => {
+            l.classList.toggle('active', l.getAttribute('href') === '#' + id);
+          });
         }
       });
-    }, { threshold: 0.5 });
-    sections.forEach((s) => observer.observe(s));
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    sections.forEach((s) => sectionObserver.observe(s));
   </script>
 </body>
 </html>
