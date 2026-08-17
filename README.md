@@ -15,7 +15,7 @@
 
 ## 🌐 在线访问
 
-部署于 GitHub Pages：https://sunshine-lang.github.io/personal-homepage/
+部署于 GitHub Pages：https://sunshine-lang.github.io/
 
 ## 📝 自定义
 
