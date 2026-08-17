@@ -329,7 +329,7 @@ function About() {
       <div className="about-content page-shell">
         <div className="section-kicker"><span>02</span>ABOUT / 关于我</div>
         <AnimatedText>
-          我把 AI 能力转化为可理解、可使用、可交付的产品，也用视觉与体验设计，让复杂技术真正进入业务。
+          我从 AI 研发走向产品与交付，聚焦 Agent、RAG、Dify 与企业 AI，让技术进入真实业务并形成可靠结果。
         </AnimatedText>
         <FadeIn className="profile-facts">
           <span className="profile-facts-label">PUBLIC GITHUB SNAPSHOT / AUG 2026</span>
