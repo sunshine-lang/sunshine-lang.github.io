@@ -1,30 +1,38 @@
-# Sunshine Portfolio — Visual System v3
+# Sunshine Portfolio | Visual System v4
 
 ## Positioning
 
 - Role: AI Product Builder / AI Designer / FDE practitioner
 - Supporting capability: Visual systems and brand communication
 - Public evidence: GitHub profile and repositories at `sunshine-lang`
-- Direction: editorial 3D creator portfolio × oversized typography × personal 3D character
-- Mode: greenfield rebuild
+- Direction: evidence-led editorial portfolio × oversized typography × personal 3D character
+- Mode: local source iteration, no production replacement
 
 ## Assets
 
-- Primary character: `public/assets/sunshine-3d-original.png` — user-provided 3D identity asset
-- Secondary portrait: `public/assets/sunshine-avatar.jpg` — copied from the public GitHub avatar
+- Primary character: `public/assets/sunshine-3d-original.png`, user-provided 3D identity asset
+- Secondary portrait: `public/assets/sunshine-avatar.jpg`, copied from the public GitHub avatar
 - Sfumato project images: verified public outputs copied from the repository
-- Other case-study visuals: code-native portfolio representations, not presented as real product screenshots
+- Other case-study visuals: labeled evidence panels, not presented as real product screenshots
 
 ## Tokens
 
 - Background: `#0C0C0C`
-- Paper section: `#F5F4EF`
-- Text: `#F5F4EF`
+- Surface: `#141815`
+- Text: `#EDF1EB`
 - Accent: `#32FF65`, derived from the supplied green-screen identity asset
-- Display/body: Kanit with system sans-serif fallback
-- Layout: maximum content width `1700px`
-- Radius: full pills for actions; 32–56px for major surfaces
-- Motion: Framer Motion scroll transforms with reduced-motion fallback
+- Display/body: local system sans-serif stack
+- Layout: maximum content width `1440px`
+- Radius: full pills for actions; 28px for major surfaces
+- Motion: restrained Framer Motion reveals with reduced-motion fallback
+
+## Information Architecture
+
+- Hero: role, value proposition, one primary action and one GitHub action
+- Capabilities: three outcome-oriented capabilities
+- Selected work: Task, Constraint, Decisions, Evidence and Status for each project
+- About: cross-disciplinary positioning with a real portrait
+- Contact: email and GitHub as the final next steps
 
 ## Content Boundaries
 
