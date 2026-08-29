@@ -24,7 +24,7 @@
 - Display/body: local system sans-serif stack
 - Layout: maximum content width `1440px`
 - Radius: full pills for actions; 28px for major surfaces
-- Motion: restrained Framer Motion reveals with reduced-motion fallback
+- Motion: line reveals, reading progress, pointer-responsive portrait depth, project visual staging and reduced-motion fallback
 
 ## Information Architecture
 

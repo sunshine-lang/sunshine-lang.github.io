@@ -7,8 +7,11 @@ import {
 } from 'react'
 import {
   motion,
+  useMotionTemplate,
+  useMotionValue,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Github, Mail, Menu, X, type LucideIcon } from 'lucide-react'
@@ -131,6 +134,25 @@ function FadeIn({
   )
 }
 
+function PageProgress() {
+  const reducedMotion = useReducedMotion()
+
+  if (reducedMotion) return null
+
+  return <PageProgressIndicator />
+}
+
+function PageProgressIndicator() {
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 28,
+    mass: 0.24,
+  })
+
+  return <motion.div className="page-progress" style={{ scaleX }} aria-hidden="true" />
+}
+
 function ActionLink({
   href,
   children,
@@ -211,12 +233,31 @@ function SiteHeader() {
 function Hero() {
   const heroRef = useRef<HTMLElement>(null)
   const reducedMotion = useReducedMotion()
+  const pointerX = useMotionValue(50)
+  const pointerY = useMotionValue(50)
+  const rotateXSource = useTransform(pointerY, [0, 100], [4.5, -4.5])
+  const rotateYSource = useTransform(pointerX, [0, 100], [-5.5, 5.5])
+  const rotateX = useSpring(rotateXSource, { stiffness: 150, damping: 22, mass: 0.35 })
+  const rotateY = useSpring(rotateYSource, { stiffness: 150, damping: 22, mass: 0.35 })
+  const portraitGlow = useMotionTemplate`radial-gradient(360px circle at ${pointerX}% ${pointerY}%, rgba(50, 255, 101, 0.15), transparent 68%)`
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   })
   const portraitY = useTransform(scrollYProgress, [0, 1], [0, 72])
   const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 0.96])
+
+  const handlePortraitMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion || event.pointerType === 'touch') return
+    const rect = event.currentTarget.getBoundingClientRect()
+    pointerX.set(((event.clientX - rect.left) / rect.width) * 100)
+    pointerY.set(((event.clientY - rect.top) / rect.height) * 100)
+  }
+
+  const resetPortrait = () => {
+    pointerX.set(50)
+    pointerY.set(50)
+  }
 
   return (
     <section className="hero" id="home" ref={heroRef}>
@@ -230,9 +271,21 @@ function Hero() {
         >
           <p className="eyebrow">AI PRODUCT BUILDER / FDE</p>
           <h1>
-            <span>让 AI 走出</span>
-            <span>演示，进入</span>
-            <span>真实交付。</span>
+            {['让 AI 走出', '演示，进入', '真实交付。'].map((line, index) => (
+              <span className="hero-line" key={line}>
+                <motion.span
+                  initial={reducedMotion ? false : { opacity: 0, y: '105%' }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.72,
+                    delay: 0.1 + index * 0.11,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                >
+                  {line}
+                </motion.span>
+              </span>
+            ))}
           </h1>
           <p className="hero-intro">
             聚焦 Agent、RAG 与企业 AI，把模型能力带进真实任务、产品流程和可验证结果。
@@ -245,7 +298,17 @@ function Hero() {
           </div>
         </motion.div>
 
-        <div className="hero-portrait-frame">
+        <motion.div
+          className="hero-portrait-frame"
+          onPointerMove={handlePortraitMove}
+          onPointerLeave={resetPortrait}
+          style={{
+            rotateX: reducedMotion ? 0 : rotateX,
+            rotateY: reducedMotion ? 0 : rotateY,
+            transformPerspective: 1200,
+          }}
+        >
+          <motion.div className="portrait-glow" style={{ background: portraitGlow }} aria-hidden="true" />
           <motion.div
             className="hero-portrait-motion"
             style={{
@@ -260,7 +323,7 @@ function Hero() {
             <span>DESIGN</span>
             <span>ENGINEERING</span>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       <div className="evidence-rail" aria-label="核心实践方向">
@@ -327,16 +390,25 @@ function Capabilities() {
 }
 
 function SpotlightPanel({ children, className = '' }: PropsWithChildren<{ className?: string }>) {
+  const reducedMotion = useReducedMotion()
+
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (reducedMotion || event.pointerType === 'touch') return
     const rect = event.currentTarget.getBoundingClientRect()
     event.currentTarget.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
     event.currentTarget.style.setProperty('--spot-y', `${event.clientY - rect.top}px`)
+  }
+
+  const resetSpotlight = (event: PointerEvent<HTMLElement>) => {
+    event.currentTarget.style.setProperty('--spot-x', '50%')
+    event.currentTarget.style.setProperty('--spot-y', '50%')
   }
 
   return (
     <article
       className={`project-card spotlight-panel ${className}`}
       onPointerMove={handlePointerMove}
+      onPointerLeave={resetSpotlight}
       style={{ '--spot-x': '50%', '--spot-y': '50%' } as CSSProperties}
     >
       {children}
@@ -344,26 +416,74 @@ function SpotlightPanel({ children, className = '' }: PropsWithChildren<{ classN
   )
 }
 
-function SfumatoVisual() {
+function ProjectVisualReveal({
+  children,
+  className,
+  label,
+}: PropsWithChildren<{ className: string; label?: string }>) {
+  const reducedMotion = useReducedMotion()
+
   return (
-    <div className="project-visual sfumato-visual" aria-label="Sfumato AI 的真实输出图">
-      <figure className="sfumato-cover">
+    <motion.div
+      className={`project-visual ${className}`}
+      aria-label={label}
+      initial={reducedMotion ? false : { opacity: 0, y: 34, scale: 0.965 }}
+      whileInView={reducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+function SfumatoVisual() {
+  const reducedMotion = useReducedMotion()
+
+  return (
+    <ProjectVisualReveal className="sfumato-visual" label="Sfumato AI 的真实输出图">
+      <motion.figure
+        className="sfumato-cover"
+        initial={reducedMotion ? false : { opacity: 0, y: 32, rotate: -6 }}
+        whileInView={reducedMotion ? undefined : { opacity: 1, y: 0, rotate: -3 }}
+        viewport={{ once: true, amount: 0.28 }}
+        transition={{ duration: 0.72, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+      >
         <img src="/assets/sfumato-cover.webp" alt="Sfumato AI 知识图文封面示例" />
-      </figure>
-      <figure className="sfumato-detail sfumato-detail-top">
+      </motion.figure>
+      <motion.figure
+        className="sfumato-detail sfumato-detail-top"
+        initial={reducedMotion ? false : { opacity: 0, x: 28, rotate: 7 }}
+        whileInView={reducedMotion ? undefined : { opacity: 1, x: 0, rotate: 3 }}
+        viewport={{ once: true, amount: 0.28 }}
+        transition={{ duration: 0.72, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      >
         <img src="/assets/sfumato-tokenization.webp" alt="Sfumato AI 知识图文内容页示例" />
-      </figure>
-      <figure className="sfumato-detail sfumato-detail-bottom">
+      </motion.figure>
+      <motion.figure
+        className="sfumato-detail sfumato-detail-bottom"
+        initial={reducedMotion ? false : { opacity: 0, y: 36, rotate: -4 }}
+        whileInView={reducedMotion ? undefined : { opacity: 1, y: 0, rotate: -1 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.72, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      >
         <img src="/assets/sfumato-generation.webp" alt="Sfumato AI 知识图文内容页示例" />
-      </figure>
+      </motion.figure>
       <p className="visual-proof-label">REAL REPOSITORY OUTPUTS</p>
-    </div>
+    </ProjectVisualReveal>
   )
 }
 
 function HarnessVisual() {
+  const reducedMotion = useReducedMotion()
+  const plugins = [
+    { number: '01', name: 'WEATHER', description: '实时天气查询' },
+    { number: '02', name: 'PDF', description: '本地文档解析' },
+    { number: '03', name: 'TEMPLATE', description: '新插件脚手架' },
+  ]
+
   return (
-    <div className="project-visual harness-visual">
+    <ProjectVisualReveal className="harness-visual">
       <div className="evidence-heading">
         <span>INSTALLATION EVIDENCE</span>
         <span>PUBLIC REPOSITORY</span>
@@ -371,15 +491,24 @@ function HarnessVisual() {
       <pre aria-label="插件安装命令"><code>{`dsh plugin --profile web add dsh-weather
 dsh plugin --profile web add dsh-pdf`}</code></pre>
       <div className="plugin-list" aria-label="仓库包含的插件能力">
-        <div><strong>01</strong><span>WEATHER</span><p>实时天气查询</p></div>
-        <div><strong>02</strong><span>PDF</span><p>本地文档解析</p></div>
-        <div><strong>03</strong><span>TEMPLATE</span><p>新插件脚手架</p></div>
+        {plugins.map((plugin, index) => (
+          <motion.div
+            key={plugin.name}
+            initial={reducedMotion ? false : { opacity: 0, x: -20 }}
+            whileInView={reducedMotion ? undefined : { opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.45 }}
+            transition={{ duration: 0.5, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <strong>{plugin.number}</strong><span>{plugin.name}</span><p>{plugin.description}</p>
+          </motion.div>
+        ))}
       </div>
-    </div>
+    </ProjectVisualReveal>
   )
 }
 
 function RagVisual() {
+  const reducedMotion = useReducedMotion()
   const steps = [
     { stage: 'INPUT', value: '用户问题' },
     { stage: 'RETRIEVE', value: 'Vector + BM25' },
@@ -388,17 +517,23 @@ function RagVisual() {
   ] as const
 
   return (
-    <div className="project-visual rag-visual">
+    <ProjectVisualReveal className="rag-visual">
       <div className="evidence-heading">
         <span>ARCHITECTURE EVIDENCE</span>
         <span>PROTOTYPE</span>
       </div>
       <ol className="rag-flow">
-        {steps.map(({ stage, value }) => (
-          <li key={stage}>
+        {steps.map(({ stage, value }, index) => (
+          <motion.li
+            key={stage}
+            initial={reducedMotion ? false : { opacity: 0, x: 24 }}
+            whileInView={reducedMotion ? undefined : { opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.55 }}
+            transition={{ duration: 0.5, delay: index * 0.07, ease: [0.16, 1, 0.3, 1] }}
+          >
             <span>{stage}</span>
             <strong>{value}</strong>
-          </li>
+          </motion.li>
         ))}
       </ol>
       <div className="rag-sources">
@@ -406,7 +541,7 @@ function RagVisual() {
         <p><span>02</span>公开网络搜索</p>
         <p><span>03</span>可切换模型</p>
       </div>
-    </div>
+    </ProjectVisualReveal>
   )
 }
 
@@ -542,6 +677,7 @@ function ContactLink({
 export default function App() {
   return (
     <main>
+      <PageProgress />
       <Hero />
       <Capabilities />
       <Projects />
