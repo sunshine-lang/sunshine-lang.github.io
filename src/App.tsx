@@ -346,13 +346,13 @@ function About() {
 
         <FadeIn className="about-copy" delay={0.08}>
           <p className="section-label">ABOUT</p>
-          <h2>跨过产品、设计与工程之间的缝隙。</h2>
+          <h2>从 AI 研发走到产品和交付一线。</h2>
           <div className="about-body">
             <p>
-              我叫 Sunshine。我关注的不是把 AI 功能堆进页面，而是先找到值得解决的任务，再把模型、工具和交互组织成能被使用的产品。
+              我是 Sunshine。过去的工作重心是 AI 研发、模型部署和企业交付，现在更关注产品：问题值不值得解决，模型怎样进入业务流程，结果能不能被验证。
             </p>
             <p>
-              我的 GitHub 记录了这个过程：从 Agent 插件、RAG 原型，到面向内容交付的完整工作流。每个项目都会尽量说明边界、证据与当前状态。
+              我主要实践 Agent、RAG、Dify 和企业 AI，也把设计当成交付的一部分，用清楚的界面和文档降低理解与使用门槛。这里记录公开项目、验证过程和当前边界。
             </p>
           </div>
           <ActionLink href="https://github.com/sunshine-lang" variant="text" external>
