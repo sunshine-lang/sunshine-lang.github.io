@@ -2,19 +2,11 @@ import * as T from 'three'
 
 // Baked groups share the village's instance buffers. Only the cloth and the
 // small light sprites need work after the first render.
-export function addDetails({scene,clusters,treePlaces,lampPlaces,flagPieces,box,ball,pole,put,rockG,blob}){
+export function addDetails({scene,treePlaces,lampPlaces,flagPieces,box,ball,pole,put,rockG,blob}){
  let seed=824
  const rand=()=>((seed=seed*16807%2147483647)-1)/2147483646
  const pick=list=>list[Math.floor(rand()*list.length)]
  const brass='#d0a15e',iron='#21454a',wood='#985836',leafs=['#458248','#70a543','#99b846','#7aab35']
- for(const [x,y,z,s,warm] of clusters){
-   for(let i=0;i<15;i++){
-     const a=rand()*6.28,h=rand()*1.75-.86,r=Math.sqrt(1-h*h)*s*.98
-     const u=x+Math.cos(a)*r,v=z+Math.sin(a)*r
-     const shade=warm?pick(['#efa237','#db7428','#fbbc44']):pick(leafs)
-     put(rockG,u,y+h*s,v,.183*s,.095*s,.155*s,shade,a,.3,.35+h)
-   }
- }
  for(const [x,z,s] of treePlaces){
    for(let k=0;k<7;k++){
      const a=k*6.28/7

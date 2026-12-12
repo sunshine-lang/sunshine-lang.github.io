@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {createSkiff,createBuoy} from './skiff.js'
-import {berth,buoys,waterBlocked,makeSailingRoute} from './waters.js'
+import {berth,buoys,waterBlocked,waterHazard,makeSailingRoute} from './waters.js'
 
 const shortest=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
 const storageKey='sunshine.town.voyages.v1'
@@ -77,9 +77,13 @@ export function harbor(scene,toast,onLand){
      try{if(save)localStorage.setItem(storageKey,JSON.stringify([...seen]))}catch{}
      toast(seen.size===buoys.length?'三面海旗都找到了！拍一张明信片留念吧。':'发现海旗 · '+nearby.title)
    }
-   const caption=nearby?.title||(radius>47.55?'外海边界，转向返航':radius<30?'近岸浅滩':'环岛航行')
+   const warning=!api.target&&Math.abs(api.speed)>.1
+     ? waterHazard(pos.x+Math.sin(api.bearing)*api.speed*.48,pos.z-Math.cos(api.bearing)*api.speed*.48)
+     : null
+   const caption=warning?'注意'+warning:nearby?.title||(radius>50?'远海':radius<30?'近岸浅滩':'环岛航行')
    if(legend.textContent!==caption)legend.textContent=caption
-   const info=waterSpeed.toFixed(1)+' m/s'
+   const away=Math.round(Math.hypot(pos.x-berth.x,pos.z-berth.z))
+   const info=waterSpeed.toFixed(1)+' m/s'+(radius>50?' · 距港 '+away+' m':'')
    if(speedometer.textContent!==info)speedometer.textContent=info
  }
  function update(t,actor){

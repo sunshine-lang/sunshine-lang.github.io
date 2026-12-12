@@ -1,44 +1,26 @@
 import * as THREE from 'three'
+import {sailboats} from './offshore.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-// The horizon follows the camera; islands, clouds and water have world positions.
-const skyVertex = `
-varying vec3 dir;
-void main(){
-  dir=position;
-  gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);
-  gl_Position.z=gl_Position.w*.99997;
-}`
-const skyFragment = `
-uniform float dusk;
-varying vec3 dir;
-void main(){
-  vec3 d=normalize(dir);
-  vec3 sky=mix(vec3(.87,.94,.88),vec3(.14,.62,.94),smoothstep(-.05,.36,d.y));
-  sky=mix(sky,vec3(.035,.24,.67),smoothstep(.26,.88,d.y));
-  float sun=max(dot(d,normalize(vec3(-25.,30.,15.))),0.);
-  sky=mix(sky,vec3(1.,.86,.48),.4*pow(sun,12.));
-  sky+=vec3(.63,.53,.24)*pow(sun,160.);
-  sky=mix(sky,vec3(1.,1.,.85),smoothstep(.9982,.9986,sun));
-  vec3 sunset=mix(vec3(1.,.52,.19),vec3(.93,.28,.18),smoothstep(.01,.28,d.y));
-  sunset=mix(sunset,vec3(.18,.14,.39),smoothstep(.21,.69,d.y));
-  sunset=mix(sunset,vec3(.024,.042,.19),smoothstep(.58,1.,d.y));
-  float glow=max(dot(d,normalize(vec3(-.375,.234,-1.))),0.);
-  sunset+=vec3(.68,.42,.09)*pow(glow,19.)+vec3(.9,.61,.24)*pow(glow,195.);
-  sunset=mix(sunset,vec3(1.,.986,.67),smoothstep(.9979,.99822,glow));
-  sky=mix(sky,sunset,dusk);
-  gl_FragColor=vec4(sky,1.);
-  #include <colorspace_fragment>
-}`
+import {createSky} from './sky.js'
+import {addCliffs,coastTexture} from './cliffs.js'
+
 const waterVertex = `
 varying vec3 pos;
+uniform float time;
 void main(){
-  pos=(modelMatrix*vec4(position,1.)).xyz;
+  vec3 patchPos=position;
+  patchPos.xy*=abs(patchPos.xy)/400.+.035;
+  pos=(modelMatrix*vec4(patchPos,1.)).xyz;
+  vec2 p=pos.xz;
+  float swell=.52*sin(p.x*.87+p.y*.55+time*1.7)+.42*sin(p.y*.73-p.x*.21-time*1.3);
+  pos.y+=.12*swell*smoothstep(3.,15.,distance(p,cameraPosition.xz));
   gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
 }`
 const waterFragment = `
 uniform float time;
 uniform float dusk;
+uniform sampler2D reefMap;
 varying vec3 pos;
 float hash(vec2 p){
   vec3 p3=fract(p.xyx*vec3(.1031,.103,.0973));
@@ -54,26 +36,33 @@ float noise(vec2 p){
 void main(){
   vec2 p=pos.xz;
   float d=length(p)-26.;
+  vec2 st=.5+p/320.;
+  float barrier=texture2D(reefMap,st).r;
+  d=min(d,(1.-barrier)*11.+.025);
   float dist=length(cameraPosition-pos);
   float band=noise(p*.5+vec2(.15,.07)*time);
   float foam=noise(p*vec2(2.,4.)+.25*time);
   vec2 ray=normalize(p-cameraPosition.xz+vec2(.0001));
-  vec2 ripple=vec2(length(p-cameraPosition.xz)*2.45,atan(ray.y,ray.x)*min(dist,46.)*.57);
-  float wave=noise(ripple+vec2(.68,.15)*time+band);
-  float glitter=noise(p*vec2(1.76,3.18)-vec2(.37,.83)*time);
-  float shoal=1.-smoothstep(.2,16.,d+band*2.);
-  vec3 sea=mix(vec3(.012,.285,.485),vec3(.055,.66,.636),shoal);
-  sea=mix(sea,vec3(.42,.87,.69),1.-smoothstep(0.,3.2,d+band));
-  float swell=.32*sin(3.3*d-1.3*time+band*3.);
-  float edge=1.-smoothstep(.2,1.7,d+.65*foam+band+swell);
-  float white=step(.214,foam+swell-.3)*edge+smoothstep(.82,.925,wave)*.62;
-  white+=smoothstep(.66,.79,wave)*.24+step(.91,foam)*.46;
-  sea+=vec3(.022,.06,.055)*(step(.42,band)-.45);
-  sea=mix(sea,vec3(.89,.996,.99),min(white,1.)*(1.-smoothstep(12.,58.,dist)));
+  vec2 streak=vec2(dot(p,vec2(.863,.506)),dot(p,vec2(-.506,.863)));
+  float wave=noise(streak*vec2(.85,2.2)+vec2(-.27,.77)*time+.92*band);
+  float ridges=noise(streak*vec2(1.15,4.1)+vec2(.32,.99)*time-vec2(wave,band*2.3));
+  float glitter=noise(streak*vec2(2.4,5.9)+vec2(-.28,1.18)*time);
+  float detail=1.-smoothstep(16.,63.,dist);
+  float shoal=1.-smoothstep(0.,11.,d+band*1.27);
+  vec3 sea=mix(vec3(.015,.211,.432),vec3(.025,.551,.586),shoal);
+  sea=mix(sea,vec3(.31,.865,.69),1.-smoothstep(0.,4.8,d+.86*band));
+  float swell=.34*sin(d*3.-time*1.34+foam*.84+band*2.);
+  float edge=1.-smoothstep(.38,2.38,d+.65*foam+band+swell);
+  float laciness=step(.41,foam+swell*.47);
+  float white=(.24+.76*laciness)*edge+smoothstep(.76,.95,wave*.64+ridges*.36)*.34;
+  white+=smoothstep(.67,.82,ridges)*.08+smoothstep(.76,.89,glitter)*smoothstep(.51,.83,wave)*.71;
+  sea+=vec3(.03,.09,.09)*(wave-.5)*detail;
+  sea+=vec3(.022,.06,.055)*(smoothstep(.36,.55,band)-.45);
+  sea=mix(sea,vec3(.89,.996,.99),min(white,1.)*detail);
   float reflection=pow(max(dot(ray,normalize(vec2(-.375,-1.))),0.),23.);
   vec3 evening=mix(vec3(.042,.102,.21),vec3(.13,.3,.36),shoal);
   evening+=vec3(.14,.07,.055)*wave+vec3(.28,.16,.085)*white;
-  evening+=reflection*vec3(1.3,.49,.13)*(.2+smoothstep(.54,.87,wave)+.44*glitter);
+  evening+=reflection*vec3(1.3,.49,.13)*(.14+smoothstep(.56,.88,mix(wave,ridges,.4))*detail+.25*glitter);
   sea=mix(sea,evening,dusk);
   sea=mix(sea,mix(vec3(.59,.83,.89),vec3(1.,.50,.26),dusk),smoothstep(42.,144.,dist));
   gl_FragColor=vec4(sea,1.);
@@ -89,14 +78,9 @@ export function createCoast(){
   const pick=a=>a[Math.floor(rng()*a.length)]
   const noHit=()=>{}
   const shine={value:0},dusk={value:0}
-  const horizon=new THREE.Mesh(new THREE.SphereGeometry(180,36,16),new THREE.ShaderMaterial({
-    uniforms:{dusk},vertexShader:skyVertex,fragmentShader:skyFragment,side:THREE.BackSide,depthWrite:false,fog:false
-  }))
-  horizon.frustumCulled=false
-  horizon.renderOrder=-100
-  horizon.raycast=noHit
-  const ocean=new THREE.Mesh(new THREE.PlaneGeometry(360,360),new THREE.ShaderMaterial({
-    uniforms:{time:shine,dusk},vertexShader:waterVertex,fragmentShader:waterFragment
+  const horizon=createSky(dusk,shine)
+  const ocean=new THREE.Mesh(new THREE.PlaneGeometry(800,800,128,128),new THREE.ShaderMaterial({
+    uniforms:{time:shine,dusk,reefMap:{value:coastTexture()}},vertexShader:waterVertex,fragmentShader:waterFragment
   }))
   ocean.position.y=-1
   ocean.rotation.x=-pi/2
@@ -104,7 +88,6 @@ export function createCoast(){
   root.add(horizon,ocean)
   const chalk=0xffedc9, navy=0x194352, coral=0xd94525, gold=0xe7ac52
   const lit=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.83})
-  const outer=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true})
   const raw=new THREE.MeshBasicMaterial({vertexColors:true,fog:false})
   const twin=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})
   const pieces=[]
@@ -189,43 +172,11 @@ export function createCoast(){
     }
   }
   finish(lit)
-  // Groups of islands leave patches of open sea in each direction.
-  for(const [cx,cz,sx,h,sz] of [[-38,-48,15,10,9],[17,-61,19,14,12],[50,-25,10,8,13],[62,19,15,13,21],[-10,61,22,11,9],[-54,34,12,7,14],[-79,-8,19,16,14],[42,50,13,8,8],[-21,-70,17,13,10]]){
-    for(let k=0;k<7;k++){
-      const x=cx*1.5+sx*(rng()-.5)*1.45,z=cz*1.5+sz*(rng()-.5)*1.34
-      const tall=h*(.42+rng()*.76)
-      const r=sx*(.19+.19*rng()),d=sz*(.19+.23*rng())
-      const ry=rng()*tau
-      ball(pick([0xa68f80,0x997f68,0x998e78]),x,.28*tall-1,z,r,.67*tall,d,0,ry)
-      ball(pick([0x698852,0x5c8d61,0x759d55]),x,.71*tall-1,z,r*.91,.37*tall,d*.91,0,ry)
-      for(let t=0;t<3;t++)cyl(0x3b7157,x+(rng()-.5)*r*.67,tall*.986-.35,z+(rng()-.5)*d*.65,.035,.51+rng()*.4,1.75+rng()*2.5,6)
-    }
-  }
-  finish(outer)
-  // Two-tone cumulus clusters at varying altitudes, slightly warmer on top.
-  for(let i=0;i<19;i++){
-    const angle=i*.331+rng()*.06
-    const radius=76+rng()*30,x=radius*Math.sin(angle),z=radius*Math.cos(angle)
-    const y=10+rng()*23
-    const size=5+rng()*9
-    const dx=Math.cos(angle),dz=-Math.sin(angle)
-    const count=5+Math.floor(rng()*4)
-    for(let j=0;j<count;j++){
-      const along=(j/(count-1)-.5)*size*1.7, r=(1.5+rng()*2.4)*(1.35-Math.abs(j/(count-1)-.5))
-      const g=ball(0xfffdf1,x+dx*along,y+r*.46,z+dz*along,r*1.7,r*1.4,r,1,angle)
-      const col=g.attributes.color,pos=g.attributes.position
-      const base=new THREE.Color(0xcde9ed),bright=new THREE.Color(0xfffef2)
-      for(let v=0;v<pos.count;v++){
-        const shade=base.clone().lerp(bright,THREE.MathUtils.smoothstep(pos.getY(v),y-r*.65,y+.58*r))
-        col.setXYZ(v,shade.r,shade.g,shade.b)
-      }
-    }
-  }
-  const clouds=finish(raw)
+  addCliffs(root)
   const boats=[]
-  for(const [x,z,yaw,accent,scale] of [[-42,-10,-.5,coral,.88],[-35,17,1,gold,.67],[-15,-37,-.24,0xd75f5a,1],[36,-1,1.15,coral,1.1],[19,39,2.85,gold,.9],[40,21,.51,0x164f6c,.74],[-34,-29,.97,0xe49a44,.62],[-25,38,-.55,0xce6647,.56]]){
+  for(const {x,z,yaw,accent,scale} of sailboats){
     const boat=new THREE.Group()
-    const k=59/Math.hypot(x,z);boat.position.set(x*k,-.96,z*k);boat.rotation.y=yaw;boat.scale.setScalar(scale);root.add(boat)
+    boat.position.set(x,-.96,z);boat.rotation.y=yaw;boat.scale.setScalar(scale);root.add(boat)
     shape(new THREE.CylinderGeometry(1,.7,.69,12).scale(2.85,1,1),navy,0,.255,0)
     shape(new THREE.CylinderGeometry(1,1,.16,12).scale(2.88,1,1.025),chalk,0,.67,0)
     box(0xa5794c,0,3.42,0,.082,5.56,.082)
@@ -316,14 +267,18 @@ export function createCoast(){
     bird.add(l,r);root.add(bird)
     gulls.push(bird)
   }
-  const dayCloud = new THREE.Color(0xffffff), eveningCloud = new THREE.Color(0xffaf96)
   root.userData.dusk=value=>{
     dusk.value=value
-    raw.color.copy(dayCloud).lerp(eveningCloud,value)
+    raw.color.setScalar(1+value*.5)
+  }
+  // Recenter geometry only. The water shader samples world coordinates, so
+  // waves and foam do not move with the boat.
+  root.userData.follow=(camera)=>{
+    ocean.position.x=camera.position.x
+    ocean.position.z=camera.position.z
   }
   root.userData.update=(t=0)=>{
     shine.value=t%16384
-    clouds.rotation.y=t*.001
     beacon.rotation.y=t*.93
     bulb.scale.setScalar(1+.06*Math.sin(t*3))
     for(let i=0;i<boats.length;i++){

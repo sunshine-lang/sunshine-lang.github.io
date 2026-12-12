@@ -4,8 +4,9 @@ import {village} from './village.js'
 import {createWalker} from './walker.js'
 import {atlas} from './map.js'
 import {harbor} from './harbor.js'
-import {berth,buoys} from './waters.js'
+import {berth,buoys,waterHazard} from './waters.js'
 import {atmosphere,makeCard} from './atmosphere.js'
+import {finish} from './finish.js'
 
 const $=id=>document.getElementById(id)
 const canvas=$('world'),V=(...xyz)=>new T.Vector3(...xyz)
@@ -31,7 +32,8 @@ scene.add(light,sun,rim,interior)
 const nav=makeNavigation()
 const town=village(scene,nav)
 const actor=createWalker()
-actor.traverse(o=>{o.castShadow=false})
+const shadowAt=new T.Vector3(Infinity,Infinity,Infinity)
+let shadowActor=false
 scene.add(actor)
 const blob=document.createElement('canvas');blob.width=blob.height=96
 const ctx=blob.getContext('2d'),shade=ctx.createRadialGradient(48,48,0,48,48,47)
@@ -45,6 +47,7 @@ flag.rotation.x=-Math.PI/2;scene.add(flag)
 const player={...start}
 const voyage=harbor(scene,toast,disembark)
 const weather=atmosphere({scene,town,renderer,light,sun,rim})
+const render=finish(renderer,scene,cam)
 const pier=places.find(p=>p.id==='pier')
 const map=atlas(walkTo,reset,player,voyage,()=>near===pier?board():walkTo({...pier,embark:true,title:'码头出海'}))
 const keys=new Set(),clamp=T.MathUtils.clamp
@@ -53,7 +56,7 @@ const lerpAngle=(x,y,t)=>x+Math.atan2(Math.sin(y-x),Math.cos(y-x))*t
 const touch={x:0,y:0,run:false}
 const openDialog=()=>document.querySelector('dialog[open]')
 let elevated=false,saveAngles=null
-let yaw=0,pitch=.052,zoom=5.05,arm=5.05,firstPerson=false,room=null,near=null,face=Math.PI
+let yaw=0,pitch=.012,zoom=5.34,arm=5.34,firstPerson=false,room=null,near=null,face=Math.PI
 let speed=0,height=0,lift=0,elapsed=0,attention=0,secondsSinceLook=10
 let trail=[],goal=null,noticeTimer=0,helpUsed=false,tripDir=null
 const goNames={valet:'回放 Valet 运行记录',sfumato:'拆解 Sfumato 图文',library:'阅读开发手记',cat:'摸摸橘猫',tower:'探访东岸灯塔',pier:'查看开源贡献'}
@@ -81,7 +84,7 @@ function reset(){
  if(voyage.active)voyage.land()
  if(elevated)descend()
  cancelTrip();clearInput()
- Object.assign(player,start);height=lift=speed=0;yaw=0;face=Math.PI;pitch=.052;zoom=arm=5.05
+ Object.assign(player,start);height=lift=speed=0;yaw=0;face=Math.PI;pitch=.012;zoom=arm=5.34
  firstPerson=false;$('viewText').textContent='第一人称';room=null
 }
 function freeze(){
@@ -111,7 +114,8 @@ function disembark(){
 function snapshot(){
  if(openDialog())return
  freeze()
- makeCard(renderer,scene,cam,$('area').textContent,weather.isDusk,voyage.seen.size)
+ render(weather.isDusk)
+ makeCard(canvas,$('area').textContent,weather.isDusk,voyage.seen.size)
 }
 $('camera').onclick=snapshot
 $('launch').onclick=board
@@ -151,7 +155,7 @@ function setView(){
  if(voyage.active)return
  if(elevated)descend()
  firstPerson=!firstPerson;$('viewText').textContent=firstPerson?'第三人称':'第一人称'
- pitch=firstPerson?.04:.052
+ pitch=firstPerson?.04:.012
  toast(firstPerson?'第一人称视角':room?'走出门后恢复跟随视角':'第三人称视角',1400)
 }
 $('mapBtn').onclick=$('minimap').onclick=profileMap
@@ -220,7 +224,12 @@ function tap(x,y){
    if(water){
      const r=Math.hypot(water.x,water.z)
      if(Math.hypot(water.x-berth.x,water.z-berth.z)<5)voyage.go(berth)
-     else if(r>27)voyage.go({x:water.x*Math.min(1,47/r),z:water.z*Math.min(1,47/r)})
+     else if(r>27){
+       // A click near the horizon can intersect the mathematical plane
+       // kilometres behind visible water. Aim along that ray as far as we see.
+       const visible=ray.ray.at(Math.min(water.distanceTo(cam.position),cam.far),V())
+       voyage.go({x:visible.x,z:visible.z})
+     }
      else toast('要上岸，请点「自动返航」。')
    }
    return
@@ -381,7 +390,13 @@ function camera(dt){
  if(voyage.active){
    actor.visible=true;actorShade.visible=false
    const dist=zoom+2.3,angle=clamp(pitch,.085,.95)
-   cam.position.set(voyage.pos.x-sin*dist*Math.cos(angle),.7+dist*Math.sin(angle),voyage.pos.z+cos*dist*Math.cos(angle))
+   // Lift the boom when a reef or a sail would occlude the helm.
+   let reach=dist*Math.cos(angle)
+   for(let k=1.25;k<reach;k+=.28){
+     const obstacle=waterHazard(voyage.pos.x-sin*k,voyage.pos.z+cos*k,0)
+     if(obstacle&&obstacle!=='浮标'&&obstacle!=='码头'){reach=k;break}
+   }
+   cam.position.set(voyage.pos.x-sin*reach,.7+Math.sqrt(dist*dist-reach*reach),voyage.pos.z+cos*reach)
    cam.lookAt(voyage.pos.x,.7,voyage.pos.z)
    cam.updateMatrixWorld()
    return
@@ -395,7 +410,7 @@ function camera(dt){
  }
  actorShade.visible=true
  const eye=firstPerson||!!room
- const base=1.86+height*.76
+ const base=1.88+height*.76
  let max=eye?0:zoom
  if(!eye)for(const house of houses){
    const x=player.x-house.x,z=player.z-house.z,c=Math.cos(house.a),s=Math.sin(house.a)
@@ -438,10 +453,18 @@ function animate(now){
  interior.intensity=T.MathUtils.damp(interior.intensity,room?(weather.isDusk?5.8:3.4):0,7,dt)
  voyage.update(elapsed,actor)
  camera(dt)
+ // Rebuild the cached map when the walker's actual shadow moves. Hide
+ // off-island actors from this pass (the water uses its own shading).
+ const casting=actor.visible&&!voyage.active
+ if(casting!==shadowActor || (casting&&actor.position.distanceToSquared(shadowAt)>.085**2)){
+   renderer.shadowMap.needsUpdate=true
+   shadowAt.copy(actor.position);shadowActor=casting
+ }
+ town.coast.userData.follow(cam)
  town.update(elapsed,attention>0?'cat':near?.id)
  flag.visible=trail.length>0
  flag.material.opacity=.76+Math.sin(elapsed*5)*.22
- renderer.render(scene,cam)
+ render(weather.isDusk)
  labels()
  if(elapsed-lastHUD>.085){
    if(voyage.active){

@@ -154,3 +154,5 @@ dt{font-weight:650}dd{margin:0}.face{width:100px;border-radius:14px;float:right;
  #trip span{overflow:hidden;text-overflow:ellipsis}
  #toast{top:170px}
 }
+.guide-actions{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center}
+#quality{margin:0;font-size:14px}

@@ -4,22 +4,22 @@ export function atmosphere({scene,town,sun,rim,light,renderer}){
  const toggle=document.getElementById('weather')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const gradients=[
-   [sun.color,0xffefd0,0xffad63],
-   [light.color,0xfffbf4,0xe0c9f3],
-   [light.groundColor,0xffe1bd,0xf3a285],
-   [rim.color,0xe3f6ff,0xb8b9ff],
-   [scene.fog.color,0xd9eee9,0xffbc8e]
+   [sun.color,0xffedc2,0xffac64],
+   [light.color,0xc8e4ff,0xc7c4f4],
+   [light.groundColor,0xffcb91,0xf3a285],
+   [rim.color,0xfff5dd,0xffcc9d],
+   [scene.fog.color,0xb0dbe8,0xffbc8e]
  ].map(([target,from,to])=>[target,new T.Color(from),new T.Color(to)])
  let value=-1, dusk=false, shadowPhase=-1
- const sunDay=new T.Vector3(-25,30,15),sunDusk=new T.Vector3(-16,15,-32)
+ const sunDay=new T.Vector3(-28,26,13),sunDusk=new T.Vector3(-16,15,-32)
  function update(dt){
    if(value===Number(dusk))return
    value=(value<0||reduced)?Number(dusk):T.MathUtils.clamp(value+dt*(dusk?1:-1)*.95,0,1)
    for(const [target,from,to] of gradients)target.copy(from).lerp(to,value)
-   sun.intensity=2.22+value*.56
-   light.intensity=1.67-value*.51
-   rim.intensity=.55+value*.23
-   town.coast.userData.dusk(value);town.detail.light(value)
+   sun.intensity=2.67+value*.21
+   light.intensity=1.85-value*.51
+   rim.intensity=.38+value*.08
+   town.coast.userData.dusk(value);town.detail.light(value);town.grass.setDusk(value)
    // Re-bake only while the sun moves. The usual idle frames use static shadows.
    const phase=Math.round(value*10)
    if(shadowPhase!==phase){
@@ -43,9 +43,8 @@ export function atmosphere({scene,town,sun,rim,light,renderer}){
 
 // Copy the freshly rendered frame synchronously so the GPU backbuffer can
 // stay transient. The picture only contains the scene, never the HUD.
-export function makeCard(renderer,scene,cam,label,dusk,flags){
- const out=document.getElementById('print'),source=renderer.domElement
- renderer.render(scene,cam)
+export function makeCard(source,label,dusk,flags){
+ const out=document.getElementById('print')
  const w=source.width,h=source.height
  const edge=Math.ceil(w*.031),footer=Math.ceil(w*.122)
  out.width=w+edge*2;out.height=h+edge+footer

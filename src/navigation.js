@@ -97,7 +97,11 @@ export function routePlanner(blocked,cell,W,H,x0,z0){
    let n=0,k=1;queue[0]=first;parent[first]=first
    while(n<k&&parent[dest]===-1){
      const a=queue[n++]
+     const column=a%W
      for(const delta of [1,-1,W,-W]){
+       // Open water reaches the grid edges. Adjacent array indices across
+       // a row break are on opposite sides of the chart.
+       if((delta===1&&column===W-1)||(delta===-1&&column===0))continue
        const b=a+delta
        if(!walk[b]||parent[b]!==-1)continue
        parent[b]=a;queue[k++]=b

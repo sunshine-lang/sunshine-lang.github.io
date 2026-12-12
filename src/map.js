@@ -1,5 +1,6 @@
 import {places,houses} from './navigation.js'
 import {berth,buoys} from './waters.js'
+import {reefs,sailboats} from './offshore.js'
 
 export function atlas(walkTo,reset,player,voyage,embark){
  const $=id=>document.getElementById(id), canvas=$('chart'), map=$('map')
@@ -8,6 +9,7 @@ export function atlas(walkTo,reset,player,voyage,embark){
  const distance=p=>Math.hypot(player.x-p.x,player.z-p.z)
  const s=940/67,cx=524,cz=470
  const routes=[...buoys,berth]
+ const nauticalScale=()=>410/Math.max(84,Math.hypot(voyage.pos.x,voyage.pos.z),...voyage.route.map(p=>Math.hypot(p.x,p.z)))
  const marine=routes.map((p,i)=>{
    const b=document.createElement('button')
    b.dataset.harbor=p.id
@@ -33,7 +35,7 @@ export function atlas(walkTo,reset,player,voyage,embark){
    $('seaRoute').hidden=afloat
    $('spawn').hidden=afloat
    document.querySelector('.maptext h2').textContent=afloat?'选择航向':'想去哪里？'
-   document.querySelector('.maptext p').textContent=afloat?'选择浮标自动驾驶，也可以点海面设定航向。靠近海旗即可留下记录。':'点一个地方，我带你走过去。途中随时可以自己接着走。'
+   document.querySelector('.maptext p').textContent=afloat?'海图会随航程缩放。点海面或浮标自动驾驶，选西岸码头返航。':'点一个地方，我带你走过去。途中随时可以自己接着走。'
    marine.forEach((button,i)=>{
      const b=routes[i]
      button.hidden=!afloat
@@ -79,26 +81,55 @@ export function atlas(walkTo,reset,player,voyage,embark){
    c.setTransform(scale,0,0,scale,0,0)
    c.fillStyle='#6eb7c7';c.fillRect(0,0,940,940)
    c.save();c.translate(470,470)
-   c.fillStyle='#9bd4d9';c.beginPath();c.arc(0,0,410,0,Math.PI*2);c.fill()
-   c.save();c.clip()
-   c.drawImage(layer,-cx*8.5/s,-cz*8.5/s,940*8.5/s,940*8.5/s)
+   const unit=nauticalScale()
+   const mark=Math.min(mini?38:28,unit*11)
+   c.fillStyle='#9bd4d9'
+   c.fillRect(-470,-470,940,940)
+   c.save()
+   c.scale(unit,unit)
+   c.lineWidth=1.5/unit;c.strokeStyle='#e1f8ef73'
+   // Keep the chart readable even when the skiff is far offshore.
+   const gap=10**Math.round(Math.log10(112/unit))
+   for(let i=0;i<=470/unit;i+=gap){
+     for(const dir of [-1,1]){
+       const r=dir*i
+       c.beginPath();c.moveTo(-470/unit,r);c.lineTo(470/unit,r);c.stroke()
+       c.beginPath();c.moveTo(r,-470/unit);c.lineTo(r,470/unit);c.stroke()
+     }
+   }
+   c.drawImage(layer,-cx/s,-cz/s,940/s,940/s)
+   for(const [extra,color] of [[1.25,'#baf2e3'],[0,'#b48f6a'],[-.72,'#638e50']]){
+     c.fillStyle=color
+     for(const {x,z,rx,rz,yaw} of reefs){
+       c.beginPath();c.ellipse(x,z,rx+extra,rz+extra,-yaw,0,Math.PI*2);c.fill()
+     }
+   }
+   for(const {x,z,yaw,scale:k} of sailboats){
+     c.fillStyle='#fff7cd';c.beginPath();c.ellipse(x,z,2.88*k,k,-yaw,0,Math.PI*2);c.fill()
+   }
    c.restore()
-   c.lineWidth=2;c.strokeStyle='#fff7de9c';c.setLineDash([6,12])
-   c.beginPath();c.arc(0,0,326,0,Math.PI*2);c.stroke()
-   c.setLineDash([])
    c.lineCap='round';c.lineJoin='round'
-   const x=voyage.pos.x*8.5,z=voyage.pos.z*8.5
+   const x=voyage.pos.x*unit,z=voyage.pos.z*unit
    if(voyage.route.length){
      c.beginPath();c.moveTo(x,z)
-     for(const p of voyage.route)c.lineTo(p.x*8.5,p.z*8.5)
-     c.strokeStyle='#fff9db';c.lineWidth=mini?14:8;c.stroke()
+     for(const p of voyage.route)c.lineTo(p.x*unit,p.z*unit)
+     c.strokeStyle='#fff';c.lineWidth=mini?17:11;c.stroke()
+     c.strokeStyle='#c56028';c.lineWidth=mini?10:6;c.stroke()
    }
-   routes.forEach((p,i)=>{
-     c.fillStyle=p.color;c.beginPath();c.arc(8.5*p.x,8.5*p.z,mini?45:31,0,Math.PI*2);c.fill()
-     c.strokeStyle='white';c.lineWidth=mini?9:4;c.stroke()
-     c.fillStyle='white';c.textBaseline='middle';c.textAlign='center';c.font='bold '+(mini?51:35)+'px system-ui'
-     c.fillText(i===3?'↩':voyage.seen.has(p.id)?'✓':String.fromCharCode(65+i),8.5*p.x,8.5*p.z)
+   if(mark<10){
+     c.fillStyle='#134a4d';c.beginPath();c.arc(0,0,13,0,Math.PI*2);c.fill()
+   }else routes.forEach((p,i)=>{
+     const u=p.x*unit,v=p.z*unit
+     c.beginPath();c.arc(u,v,mark,0,Math.PI*2)
+     c.fillStyle=p.color;c.fill();c.strokeStyle='white';c.lineWidth=mark*.16;c.stroke()
+     c.fillStyle='white';c.textAlign='center';c.textBaseline='middle';c.font='bold '+(mark*1.2)+'px system-ui'
+     c.fillText(i===3?'↩':voyage.seen.has(p.id)?'✓':String.fromCharCode(65+i),u,v)
    })
+   if(!mini){
+     c.fillStyle='#19525b';c.font='600 24px system-ui';c.textAlign='left'
+     c.fillText('距港 '+Math.round(Math.hypot(voyage.pos.x-berth.x,voyage.pos.z-berth.z))+' m',-435,-410)
+     c.fillText('N ↑',380,-410)
+   }
    c.translate(x,z);c.rotate(voyage.bearing)
    if(mini)c.scale(1.5,1.5)
    c.beginPath();c.moveTo(0,-32);c.lineTo(19,21);c.lineTo(-19,21);c.closePath()
@@ -139,9 +170,11 @@ export function atlas(walkTo,reset,player,voyage,embark){
    const b=canvas.getBoundingClientRect()
    const px=(e.clientX-b.left)/b.width*940,pz=(e.clientY-b.top)/b.height*940
    if(voyage.active){
-     const x=(px-470)/8.5,z=(pz-470)/8.5
-     const dest=routes.find(p=>Math.hypot(p.x-x,p.z-z)<4.4)
-     if(dest||Math.hypot(x,z)>28&&Math.hypot(x,z)<48){map.close();voyage.go(dest||{x,z})}
+     const unit=nauticalScale()
+     const x=(px-470)/unit,z=(pz-470)/unit
+     const dest=unit*11<10?(Math.hypot(px-470,pz-470)<23?berth:null)
+       :routes.find(p=>Math.hypot(p.x-x,p.z-z)<Math.min(12,35/unit))
+     if(dest||Math.hypot(x,z)>28){map.close();voyage.go(dest||{x,z})}
      return
    }
    const x=(px-cx)/s,z=(pz-cz)/s

@@ -5,6 +5,8 @@ import {createCat} from './cat.js'
 import {createPress} from './press.js'
 import {createCoast} from './coast.js'
 import {addDetails} from './details.js'
+import {meadow} from './meadow.js'
+import {addGrove} from './grove.js'
 import {houses} from './navigation.js'
 
 const V=(...a)=>new T.Vector3(...a),PI=Math.PI,TAU=2*PI
@@ -54,7 +56,9 @@ function tiles(){
 }
 export function village(scene,nav){
  const coast=createCoast();scene.add(coast)
- const ground=new T.Mesh(new T.PlaneGeometry(52,52),new T.MeshStandardMaterial({map:tiles(),alphaTest:.42,roughness:.94}))
+ const paving=tiles()
+ const grass=meadow(scene,paving.image)
+ const ground=new T.Mesh(new T.PlaneGeometry(52,52),new T.MeshStandardMaterial({map:paving,alphaTest:.42,roughness:.94}))
  ground.rotation.x=-PI/2;ground.position.y=.016;ground.receiveShadow=true;scene.add(ground)
  const props=new T.Group();scene.add(props)
  const batches=new Map(),dummy=new T.Object3D()
@@ -79,33 +83,13 @@ export function village(scene,nav){
  const shadowM=new T.MeshBasicMaterial({map:smap,transparent:true,depthWrite:false})
  const patches=[]
  const blob=(x,z,w,d)=>{dummy.position.set(x,.028,z);dummy.rotation.set(-PI/2,0,0);dummy.scale.set(w,d,1);dummy.updateMatrix();patches.push(dummy.matrix.clone())}
- const treePlaces=[],lampPlaces=[],flagPieces=[],clusters=[]
+ const treePlaces=[],lampPlaces=[],flagPieces=[]
  const trunk='#865035',iron='#214449',oak='#b56a37',cream='#ffdfac',gold='#ca933a'
  const greens=['#608d33','#467e43','#7ea73b','#93ab38','#337149','#6d9c42']
  function tree(x,z,s=1,kind=0){
    nav.disk(x,z,.235*s,5.4*s)
    treePlaces.push([x,z,s,kind])
    blob(x,z,s*4,s*3.5)
-   put(branchG,x,s*1.5,z,.235*s,3*s,.235*s,trunk)
-   if(kind!==2)for(let b=0;b<4;b++){
-     const a=b*1.58+.23
-     line(V(x,1.25*s+b*.18*s,z),V(x+Math.cos(a)*s,3.23*s,z+Math.sin(a)*s),.108*s,trunk,true)
-   }
-   if(kind===2){
-     for(let i=0;i<5;i++)ball(x,(2.33+.76*i)*s,z,(.91-i*.126)*s,1.43*s,(.91-i*.126)*s,i%2?'#407445':'#396b43')
-     return
-   }
-   const colors=kind?['#e18b34','#eaa536','#eaba49','#d48729']:greens
-   for(let j=0;j<13;j++){
-     const a=j*2.4,r=j<9?1.05:.48
-     const px=x+Math.cos(a)*s*r,pz=z+Math.sin(a)*s*r,y=s*(3.14+rand()*.52+(j<9?0:1.04)),scale=s*(.75+rand()*.58)
-     ball(px,y,pz,scale,scale*.99,scale,pick(colors),a,.25)
-     if(Math.abs(x)<13&&z>-10)clusters.push([px,y,pz,scale,kind])
-     if(!kind&&j%2===0)for(let k=0;k<3;k++){
-       const u=a+rand()*1.9-.9
-       ball(px+Math.cos(u)*scale*.93,y-scale*.37,pz+Math.sin(u)*scale*.93,.106*s,.11*s,.106*s,'#ff9220')
-     }
-   }
  }
  function bush(x,z,s=1,flowers=true){
    const col=pick(greens)
@@ -221,7 +205,8 @@ export function village(scene,nav){
  cottage(7.38,19.63,PI,'#f2dbb2','#347b7c')
  cottage(-19.59,-1.58,1.31,'#e5cda9','#ac5936')
  cottage(17.24,-3.69,-1.65,'#f4d589','#b35e3e')
- const detail=addDetails({scene,clusters,treePlaces,lampPlaces,flagPieces,box,ball,pole,put,rockG,blob})
+ const grove=addGrove(scene,treePlaces)
+ const detail=addDetails({scene,treePlaces,lampPlaces,flagPieces,box,ball,pole,put,rockG,blob})
  for(const [geom,entries] of batches){
    const m=new T.InstancedMesh(geom,solid,entries.length)
    entries.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,new T.Color(color))})
@@ -240,7 +225,8 @@ export function village(scene,nav){
  cat.position.set(5.75,.061,5.04);cat.rotation.y=-.72;cat.userData.dest='cat';scene.add(cat)
  const catRug=new T.Mesh(new T.CylinderGeometry(1.05,1.08,.05,32),new T.MeshStandardMaterial({color:'#e7b658'}))
  catRug.position.set(5.75,.033,5.04);catRug.scale.z=.73;catRug.receiveShadow=true;scene.add(catRug)
- return {shops,cat,coast,props,detail,update(t,active){
+ return {shops,cat,coast,props,detail,grass,update(t,active){
+   grass.update(t);grove.update(t)
    detail.update(t)
    cat.userData.update(t,active==='cat')
    press.userData.update(t,active==='sfumato')
