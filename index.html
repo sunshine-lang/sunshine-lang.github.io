@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="version" content="1.1.0-preview.2">
+<meta name="version" content="1.1.0-preview.3">
 <title>Sunshine · 海边小镇 · V1.1 预览版</title><meta name="description" content="在 Sunshine 的小镇里走一走。去电脑工坊看 Valet，去印刷店翻图文，或者在书屋读我的开发手记。">
 <link href="site.css" rel="stylesheet"><link href="town.css" rel="stylesheet">
 <link rel="stylesheet" href="exhibits.css">
@@ -23,6 +23,10 @@
 <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
 <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M20 4l-2.2 2.2M6.2 17.8 4 20"/></symbol>
+<symbol id="cloudy" viewBox="0 0 24 24"><path d="M7 19h11a4.5 4.5 0 0 0 .4-9 6.5 6.5 0 0 0-12.7-.8A5 5 0 0 0 7 19Z"/></symbol>
+<symbol id="rain" viewBox="0 0 24 24"><path d="M5 14a4 4 0 0 1 .5-8 6.5 6.5 0 0 1 12.2 1 3.9 3.9 0 0 1 1.1 7M8 13l-2 5m7-3-2 6m7-5-1.5 4"/></symbol>
+<symbol id="soundOff" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="soundOn" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
 <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .6 6M4 4v6h6"/></symbol>
 <symbol id="cat" viewBox="0 0 24 24"><path d="M3 12V4l6 3q3-1 6 0l6-3v8c3 12-21 12-18 0ZM8 12v1m8-1v1m-5 2h2"/></symbol>
 <symbol id="merge" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9c0-3-2-4-4-4h-3m3-3-3 3 3 3"/></symbol>
@@ -38,6 +42,19 @@
 <svg viewBox="0 0 52 48" class="sunrise"><path d="M9 29a17 17 0 0 1 34 0" fill="#e87b34" stroke="none"/><path d="M26 2v6M14 6l3 5M6 15l5 3M38 6l-3 5m11 4-5 3" stroke="#cf692f" stroke-width="3"/><path d="M3 29h46M9 35h29M20 41h14" stroke="#234d54" stroke-width="3"/></svg>
 <span><img src="assets/name.svg" alt="Sunshine"><small id="area">海风广场</small></span></button>
 <div class="top-actions">
+<div class="climate">
+<button class="hudbtn sheet" id="forecast" title="切换天气（C）" aria-expanded="false" aria-controls="weatherMenu"><svg aria-hidden="true"><use href="#sun"/></svg><span>晴天</span><svg viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></button>
+<div id="weatherMenu" hidden role="group" aria-label="海岛天气">
+<div class="forecast-heading"><strong>海岛天气</strong><button id="autoSky" role="switch" aria-checked="true">自动变化<i></i></button></div>
+<div class="sky-choices">
+<button data-sky="clear"><i><svg><use href="#sun"/></svg></i>晴天</button>
+<button data-sky="cloudy"><i><svg><use href="#cloudy"/></svg></i>多云</button>
+<button data-sky="rain"><i><svg><use href="#rain"/></svg></i>小雨</button>
+</div>
+<p id="forecastNote"></p>
+</div>
+<button class="hudbtn sheet small-action" id="sound" title="开启环境音（F）" aria-label="开启环境音" aria-pressed="false"><svg aria-hidden="true"><use href="#soundOff"/></svg></button>
+</div>
 <button class="hudbtn sheet small-action" id="weather" title="切换到日落（T）" aria-label="切换到日落" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 17h16M7 21h10M5 14a7 7 0 0 1 14 0M12 1v3M3 6l2 2m16-2-2 2"/></svg></button>
 <button class="hudbtn sheet small-action" id="camera" title="拍张明信片（P）" aria-label="拍张明信片"><svg viewBox="0 0 24 24"><path d="M3 6.5h4l2-3h6l2 3h4q1 0 1 1V19q0 1-1 1H3q-1 0-1-1V7.5q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <button class="hudbtn sheet" id="view" title="切换第一和第三人称（V）" aria-label="切换视角"><svg viewBox="0 0 24 24"><path d="M3 9V5h5M16 5h5v4M3 15v4h5m8 0h5v-4"/><circle cx="12" cy="12" r="4"/></svg><span id="viewText">第一人称</span></button>
@@ -68,7 +85,8 @@
 <dt>跑跳</dt><dd>按住 Shift 跑步，按空格起跳。手机使用右下角按钮。</dd>
 <dt>互动</dt><dd>按 E 或点击靠近时出现的提示。按 Esc 关闭详情或停止带路。</dd>
 <dt>出海</dt><dd>打开地图选「去西岸码头开船」，也可以到码头按 B。用 W、S 前进和倒车，A、D 转向，Shift 加速。点海面可自动驾驶。海图随船位缩放，远处的岛礁和帆船需要绕行。按 E 自动返航。手机使用摇杆和返航按钮。</dd>
-<dt>旅拍</dt><dd>按 T 切换晴天和日落。按 P 拍照，保存一张没有操作按钮的明信片。</dd><dt>灯塔</dt><dd>靠近东岸灯塔，互动后可登上观景台，拖动环顾，按 E 返回。</dd><dt>地图</dt><dd>按 M 或点小地图，选择目的地。走进室内时镜头会自动靠近。</dd></dl>
+<dt>天气</dt><dd>点天气图标选择晴天、多云或小雨，也可以让天气自动变化。按 C 依次切换。按 F 或点喇叭开关环境音。</dd>
+<dt>旅拍</dt><dd>按 T 切换白天和日落。按 P 拍照，保存一张没有操作按钮的明信片。</dd><dt>灯塔</dt><dd>靠近东岸灯塔，互动后可登上观景台，拖动环顾，按 E 返回。</dd><dt>地图</dt><dd>按 M 或点小地图，选择目的地。走进室内时镜头会自动靠近。</dd></dl>
 <div class="guide-actions"><button class="cta" id="guideMap">打开地图 <i data-icon="compass"></i></button><button id="quality" class="link">画质设置</button></div></div></dialog>
 <dialog id="library"><form class="bar" method="dialog">灯塔书屋　/　开发手记<button class="close" aria-label="关闭"><i data-icon="x"></i></button></form>
 <div class="inside"><h2>两篇项目手记</h2><p>做翻译产品的时候，我开始琢磨，怎么知道 AI 的结果能不能用？</p><div id="articles">

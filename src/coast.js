@@ -2,24 +2,26 @@ import * as THREE from 'three'
 import {sailboats} from './offshore.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
+import {impacts} from './rain.js'
 import {createSky} from './sky.js'
 import {addCliffs,coastTexture} from './cliffs.js'
 
 const waterVertex = `
 varying vec3 pos;
-uniform float time;
+uniform float time,cloud;
 void main(){
   vec3 patchPos=position;
   patchPos.xy*=abs(patchPos.xy)/400.+.035;
   pos=(modelMatrix*vec4(patchPos,1.)).xyz;
   vec2 p=pos.xz;
   float swell=.52*sin(p.x*.87+p.y*.55+time*1.7)+.42*sin(p.y*.73-p.x*.21-time*1.3);
-  pos.y+=.12*swell*smoothstep(3.,15.,distance(p,cameraPosition.xz));
+  pos.y+=(.12+.07*cloud)*swell*smoothstep(3.,15.,distance(p,cameraPosition.xz));
   gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
 }`
 const waterFragment = `
 uniform float time;
-uniform float dusk;
+uniform float dusk,cloud,rain;
+${impacts}
 uniform sampler2D reefMap;
 varying vec3 pos;
 float hash(vec2 p){
@@ -64,7 +66,15 @@ void main(){
   evening+=vec3(.14,.07,.055)*wave+vec3(.28,.16,.085)*white;
   evening+=reflection*vec3(1.3,.49,.13)*(.14+smoothstep(.56,.88,mix(wave,ridges,.4))*detail+.25*glitter);
   sea=mix(sea,evening,dusk);
-  sea=mix(sea,mix(vec3(.59,.83,.89),vec3(1.,.50,.26),dusk),smoothstep(42.,144.,dist));
+  vec3 mist=mix(vec3(.59,.83,.89),vec3(1.,.50,.26),dusk);
+  vec3 gray=mix(vec3(.447,.587,.671),vec3(.545,.352,.356),dusk);
+  vec3 rainSea=mix(vec3(.03,.115,.172),vec3(.071,.307,.315),shoal);
+  rainSea+=vec3(.064,.088,.102)*wave+vec3(.32,.47,.5)*white*detail;
+  sea=mix(sea,rainSea,cloud*.8);
+  if(rain>.001&&dist<20.){
+    sea+=rain*(1.-smoothstep(7.,20.,dist))*vec3(.31,.44,.51)*drops(p*1.7,time*1.54);
+  }
+  sea=mix(sea,mix(mist,gray,cloud),smoothstep(42.-cloud*20.,144.-cloud*63.,dist));
   gl_FragColor=vec4(sea,1.);
   #include <colorspace_fragment>
 }`
@@ -77,10 +87,10 @@ export function createCoast(){
   const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   const pick=a=>a[Math.floor(rng()*a.length)]
   const noHit=()=>{}
-  const shine={value:0},dusk={value:0}
-  const horizon=createSky(dusk,shine)
+  const shine={value:0},dusk={value:0},cloud={value:0},rain={value:0}
+  const horizon=createSky(dusk,shine,cloud)
   const ocean=new THREE.Mesh(new THREE.PlaneGeometry(800,800,128,128),new THREE.ShaderMaterial({
-    uniforms:{time:shine,dusk,reefMap:{value:coastTexture()}},vertexShader:waterVertex,fragmentShader:waterFragment
+    uniforms:{time:shine,dusk,cloud,rain,reefMap:{value:coastTexture()}},vertexShader:waterVertex,fragmentShader:waterFragment
   }))
   ocean.position.y=-1
   ocean.rotation.x=-pi/2
@@ -253,23 +263,11 @@ export function createCoast(){
   glimmer.raycast=noHit
   beacon.add(glimmer)
 
-  // A small flock circles above the waterfront. All wings share the same shape.
-  const gulls=[]
-  triangle(0xfff9e8,-.03,0,.01,.32,.22,-.16,.38,.19,.115)
-  triangle(0xfff9e8,.32,.22,-.16,.76,.131,-.15,.38,.19,.115)
-  triangle(navy,.65,.15,-.069,.76,.131,-.15,.9,.05,-.163)
-  const wing=finish(twin)
-  root.remove(wing)
-  for(let i=0;i<8;i++){
-    const bird=new THREE.Group()
-    const l=wing.clone(),r=wing.clone()
-    l.scale.x=-1;l.raycast=r.raycast=noHit
-    bird.add(l,r);root.add(bird)
-    gulls.push(bird)
-  }
-  root.userData.dusk=value=>{
-    dusk.value=value
-    raw.color.setScalar(1+value*.5)
+  root.userData.weather=state=>{
+    dusk.value=state.dusk
+    cloud.value=state.cloud
+    rain.value=state.rain
+    raw.color.setScalar(1+state.dusk*.5+state.rain*.22)
   }
   // Recenter geometry only. The water shader samples world coordinates, so
   // waves and foam do not move with the boat.
@@ -284,13 +282,6 @@ export function createCoast(){
     for(let i=0;i<boats.length;i++){
       boats[i].position.y=-.96+Math.sin(t*1.13+i*2.19)*.095
       boats[i].rotation.z=.054*Math.sin(t*.89+i)
-    }
-    for(let i=0;i<gulls.length;i++){
-      const bird=gulls[i],a=t*.106+i*.163+(i>3?2.2:0),r=28+Math.sin(i*7.86)*5
-      bird.position.set(r*Math.cos(a),9+i*.85+Math.sin(a*3+i),r*Math.sin(a))
-      bird.rotation.y=-a
-      const flap=.36*Math.sin(t*4.38+i*2.437)*Math.max(0,Math.sin(t*.89+i*5))
-      bird.children[0].rotation.z=-flap;bird.children[1].rotation.z=flap
     }
   }
   root.userData.update(0)

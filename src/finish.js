@@ -71,6 +71,7 @@ export function finish(renderer,scene,camera){
  let active=renderer.capabilities.maxSamples>0&&!matchMedia('(pointer:coarse)').matches
  const button=document.getElementById('quality')
  function state(){
+   render.fine=active
    button.textContent=active?'精细画质 · 切换到流畅':'流畅画质 · 切换到精细'
    button.setAttribute('aria-pressed',active)
  }
@@ -80,7 +81,8 @@ export function finish(renderer,scene,camera){
    if(!active)buffer.dispose()
    state()
  }
- return function render(evening){
+ return render
+ function render(evening){
    if(!active){renderer.render(scene,camera);return}
    renderer.getDrawingBufferSize(size)
    buffer.setSize(size.x,size.y)

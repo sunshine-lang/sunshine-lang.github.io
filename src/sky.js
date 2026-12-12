@@ -52,9 +52,9 @@ function cloudBanks(){
  return map
 }
 
-export function createSky(dusk,time){
+export function createSky(dusk,time,cloud){
  const material=new T.ShaderMaterial({
-   uniforms:{dusk,time,clouds:{value:cloudBanks()}},
+   uniforms:{dusk,time,cloud,clouds:{value:cloudBanks()}},
    side:T.BackSide,depthWrite:false,fog:false,
    vertexShader:`
      varying vec3 vDirection;
@@ -65,7 +65,7 @@ export function createSky(dusk,time){
      }`,
    fragmentShader:`
      uniform sampler2D clouds;
-     uniform float dusk,time;
+     uniform float dusk,time,cloud;
      varying vec3 vDirection;
      void main(){
        vec3 d=normalize(vDirection);
@@ -91,6 +91,21 @@ export function createSky(dusk,time){
        rgb=mix(rgb,paint,cover*(.88-.48*halo));
        float threshold=mix(.99945,.998,dusk);
        rgb=mix(rgb,vec3(1.,1.,.83),smoothstep(threshold,threshold+.00021,sun));
+       if(cloud>.001){
+         // A second bank slides across the bright gap before a shower.
+         vec4 bank=texture2D(clouds,vec2(u*2.+.17-time*.00048,.07+h*.74));
+         float thickness=bank.a*(1.-smoothstep(.74,1.,h));
+         vec3 horizon=mix(vec3(.447,.587,.671),vec3(.545,.352,.356),dusk);
+         vec3 ceiling=mix(vec3(.085,.162,.253),vec3(.105,.081,.187),dusk);
+         vec3 overcast=mix(horizon,ceiling,smoothstep(.0,.42,h));
+         overcast+=halo*mix(vec3(.24,.23,.17),vec3(.5,.21,.11),dusk);
+         vec3 haze=mix(vec3(.22,.327,.455),vec3(.29,.2,.309),dusk);
+         vec3 edge=mix(vec3(.64,.735,.77),vec3(.79,.465,.331),dusk);
+         overcast=mix(overcast,mix(haze,edge,lit),cover*.83);
+         overcast=mix(overcast,mix(haze*.67,edge*.77,bank.r),
+                      thickness*smoothstep(.03,.24,h)*.79);
+         rgb=mix(rgb,overcast,cloud);
+       }
        gl_FragColor=vec4(rgb,1.);
        #include <colorspace_fragment>
      }`

@@ -5,6 +5,7 @@ import {createCat} from './cat.js'
 import {createPress} from './press.js'
 import {createCoast} from './coast.js'
 import {addDetails} from './details.js'
+import {wetStone} from './rain.js'
 import {meadow} from './meadow.js'
 import {addGrove} from './grove.js'
 import {houses} from './navigation.js'
@@ -225,9 +226,14 @@ export function village(scene,nav){
  cat.position.set(5.75,.061,5.04);cat.rotation.y=-.72;cat.userData.dest='cat';scene.add(cat)
  const catRug=new T.Mesh(new T.CylinderGeometry(1.05,1.08,.05,32),new T.MeshStandardMaterial({color:'#e7b658'}))
  catRug.position.set(5.75,.033,5.04);catRug.scale.z=.73;catRug.receiveShadow=true;scene.add(catRug)
- return {shops,cat,coast,props,detail,grass,update(t,active){
-   grass.update(t);grove.update(t)
-   detail.update(t)
+ const pavingWeather=wetStone(ground.material,lampPlaces)
+ let wind=0,last=0
+ return {shops,cat,coast,props,detail,grass,update(t,active,state){
+   wind+=(t-last)*(1+state.cloud*.64)
+   last=t
+   pavingWeather(state,t)
+   grass.update(wind,state.cloud);grove.update(wind)
+   detail.update(wind)
    cat.userData.update(t,active==='cat')
    press.userData.update(t,active==='sfumato')
    desk.userData.update(t,active==='valet')

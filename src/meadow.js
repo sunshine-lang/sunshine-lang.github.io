@@ -34,21 +34,21 @@ export function meadow(scene,paths){
  g.setAttribute('position',new T.Float32BufferAttribute(coords,3))
  g.setAttribute('color',new T.Float32BufferAttribute(tones,3))
  g.setAttribute('tip',new T.Float32BufferAttribute(tips,1))
- const wind={value:0},evening={value:0}
+ const wind={value:0},evening={value:0},cloud={value:0}
  const mat=new T.ShaderMaterial({
-   side:T.DoubleSide,vertexColors:true,uniforms:{time:wind,dusk:evening},
+   side:T.DoubleSide,vertexColors:true,uniforms:{time:wind,dusk:evening,cloud},
    vertexShader:`
      attribute float tip;
-     uniform float time,dusk;
+     uniform float time,dusk,cloud;
      varying vec3 shade;
      void main(){
        vec3 p=position;
        float phase=dot(p.xz,vec2(1.83,.83));
        float bend=sin(time*1.94+phase)*.24+sin(time*3.19+phase*2.9)*.12;
        float proximity=1.-smoothstep(20.,38.,distance(cameraPosition,p));
-       p.x+=tip*(.32+bend);p.z+=tip*bend*.4;
+       p.x+=tip*(.32+bend+cloud*(.22+bend*.44));p.z+=tip*bend*.4;
        p.y*=proximity;
-       shade=color*mix(vec3(1.,1.,1.),vec3(.73,.48,.53),dusk)*(.93+.18*bend);
+       shade=color*mix(vec3(1.,1.,1.),vec3(.73,.48,.53),dusk)*(.93+.18*bend)*mix(vec3(1.),vec3(.46,.68,.81),cloud);
        gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
      }`,
    fragmentShader:`
@@ -63,7 +63,7 @@ export function meadow(scene,paths){
  scene.add(grass)
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  return {
-   update(t){if(!reduce)wind.value=t},
+   update(t,shade){if(!reduce)wind.value=t;cloud.value=shade},
    setDusk(value){evening.value=value}
  }
 }

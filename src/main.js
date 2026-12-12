@@ -6,6 +6,7 @@ import {atlas} from './map.js'
 import {harbor} from './harbor.js'
 import {berth,buoys,waterHazard} from './waters.js'
 import {atmosphere,makeCard} from './atmosphere.js'
+import {ambience} from './ambience.js'
 import {finish} from './finish.js'
 
 const $=id=>document.getElementById(id)
@@ -48,6 +49,7 @@ const player={...start}
 const voyage=harbor(scene,toast,disembark)
 const weather=atmosphere({scene,town,renderer,light,sun,rim})
 const render=finish(renderer,scene,cam)
+const environment=ambience(scene,weather,toast)
 const pier=places.find(p=>p.id==='pier')
 const map=atlas(walkTo,reset,player,voyage,()=>near===pier?board():walkTo({...pier,embark:true,title:'码头出海'}))
 const keys=new Set(),clamp=T.MathUtils.clamp
@@ -115,7 +117,7 @@ function snapshot(){
  if(openDialog())return
  freeze()
  render(weather.isDusk)
- makeCard(canvas,$('area').textContent,weather.isDusk,voyage.seen.size)
+ makeCard(canvas,$('area').textContent,weather.state,voyage.seen.size)
 }
 $('camera').onclick=snapshot
 $('launch').onclick=board
@@ -176,6 +178,8 @@ window.addEventListener('keydown',e=>{
    if(e.code==='KeyM'&&$('map').open){e.preventDefault();$('map').close()}
    return
  }
+ if(!e.repeat&&environment.handleKey(e))return
+ if(e.code==='Space'&&e.target.closest?.('.climate'))return
  if(movement.includes(e.code)){e.preventDefault();cancelTrip();used()}
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump()}
  keys.add(e.code)
@@ -441,7 +445,10 @@ let last=performance.now(),lastHUD=-1
 function animate(now){
  requestAnimationFrame(animate)
  const dt=Math.max(.001,Math.min(.095,(now-last)/1000));last=now
- if(document.hidden||openDialog())return
+ if(document.hidden)return
+ const paused=!!openDialog()
+ environment.audio(now,elapsed,paused)
+ if(paused)return
  elapsed+=dt
  const count=Math.ceil(dt/.0167)
  for(let i=0;i<count;i++)step(dt/count)
@@ -461,7 +468,8 @@ function animate(now){
    shadowAt.copy(actor.position);shadowActor=casting
  }
  town.coast.userData.follow(cam)
- town.update(elapsed,attention>0?'cat':near?.id)
+ town.update(elapsed,attention>0?'cat':near?.id,weather.state)
+ environment.update(elapsed,cam,player,voyage.active,!!room,render.fine)
  flag.visible=trail.length>0
  flag.material.opacity=.76+Math.sin(elapsed*5)*.22
  render(weather.isDusk)

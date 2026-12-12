@@ -1,10 +1,10 @@
 {
   "name": "sunshine-town",
-  "version": "1.1.0-preview.2",
+  "version": "1.1.0-preview.3",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/routes.mjs",
+    "test": "node tests/routes.mjs && node tests/forecast.mjs && node tests/wildlife.mjs",
     "build": "node build.mjs && esbuild src/main.js --bundle --format=iife --platform=browser --target=es2020 --minify --legal-comments=inline --outfile=dist/assets/world.js",
     "dev": "npm run build && esbuild src/main.js --bundle --format=iife --platform=browser --target=es2020 --outfile=dist/assets/world.js --servedir=dist --serve=127.0.0.1:5173",
     "preview": "npm run build && esbuild --servedir=dist --serve=127.0.0.1:4173"

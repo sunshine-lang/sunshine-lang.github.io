@@ -1,25 +1,34 @@
 import * as T from 'three'
+import {forecast,skyNames} from './forecast.js'
 
 export function atmosphere({scene,town,sun,rim,light,renderer}){
  const toggle=document.getElementById('weather')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const {state,select,update:stepSky}=forecast(reduced)
  const gradients=[
-   [sun.color,0xffedc2,0xffac64],
-   [light.color,0xc8e4ff,0xc7c4f4],
-   [light.groundColor,0xffcb91,0xf3a285],
-   [rim.color,0xfff5dd,0xffcc9d],
-   [scene.fog.color,0xb0dbe8,0xffbc8e]
- ].map(([target,from,to])=>[target,new T.Color(from),new T.Color(to)])
+   [sun.color,0xffedc2,0xffac64,0xd1e3f9],
+   [light.color,0xc8e4ff,0xc7c4f4,0xc8e1fa],
+   [light.groundColor,0xffcb91,0xf3a285,0xc2c4d5],
+   [rim.color,0xfff5dd,0xffcc9d,0xb5dafa],
+   [scene.fog.color,0xb0dbe8,0xffbc8e,0xb2cbd6]
+ ].map(([target,from,to,gray])=>[target,new T.Color(from),new T.Color(to),new T.Color(gray)])
  let value=-1, dusk=false, shadowPhase=-1
  const sunDay=new T.Vector3(-28,26,13),sunDusk=new T.Vector3(-16,15,-32)
  function update(dt){
-   if(value===Number(dusk))return
+   const previous=state.cloud
+   const {cloud,rain}=stepSky(dt)
+   if(value===Number(dusk)&&cloud===previous)return
    value=(value<0||reduced)?Number(dusk):T.MathUtils.clamp(value+dt*(dusk?1:-1)*.95,0,1)
-   for(const [target,from,to] of gradients)target.copy(from).lerp(to,value)
-   sun.intensity=2.67+value*.21
-   light.intensity=1.85-value*.51
-   rim.intensity=.38+value*.08
-   town.coast.userData.dusk(value);town.detail.light(value);town.grass.setDusk(value)
+   state.dusk=value
+   for(const [target,from,to,gray] of gradients)target.copy(from).lerp(to,value).lerp(gray,cloud*(1-.6*value))
+   scene.fog.near=31-cloud*16
+   scene.fog.far=111-cloud*39
+   sun.intensity=(2.67+value*.21)*(1-.86*cloud)
+   light.intensity=1.85-value*.51-cloud*.15
+   rim.intensity=.38+value*.08-cloud*.12
+   town.coast.userData.weather(state)
+   town.detail.light(Math.max(value,.76*rain))
+   town.grass.setDusk(value)
    // Re-bake only while the sun moves. The usual idle frames use static shadows.
    const phase=Math.round(value*10)
    if(shadowPhase!==phase){
@@ -30,7 +39,7 @@ export function atmosphere({scene,town,sun,rim,light,renderer}){
  }
  function change(){
    dusk=!dusk
-   const title=dusk?'切换到晴天':'切换到日落'
+   const title=dusk?'切换到白天':'切换到日落'
    toggle.title=title+'（T）'
    toggle.setAttribute('aria-label',title)
    toggle.setAttribute('aria-pressed',String(dusk))
@@ -38,12 +47,14 @@ export function atmosphere({scene,town,sun,rim,light,renderer}){
  }
  toggle.onclick=change
  update(0)
- return {update,change,get isDusk(){return dusk}}
+ return {update,change,state,select,reduced,get isDusk(){return dusk}}
 }
 
 // Copy the freshly rendered frame synchronously so the GPU backbuffer can
 // stay transient. The picture only contains the scene, never the HUD.
-export function makeCard(source,label,dusk,flags){
+export function makeCard(source,label,state,flags){
+ const evening=state.dusk>.5
+ const sky=evening?(state.sky==='clear'?'日落':'日落 · '+skyNames[state.sky]):skyNames[state.sky]
  const out=document.getElementById('print')
  const w=source.width,h=source.height
  const edge=Math.ceil(w*.031),footer=Math.ceil(w*.122)
@@ -75,11 +86,11 @@ export function makeCard(source,label,dusk,flags){
  ctx.textAlign='right'
  ctx.font='600 '+w*.026+'px system-ui'
  ctx.fillStyle='#234449'
- ctx.fillText(label+'　·　'+(dusk?'日落':'晴天'),w,footer*.36,w*.65)
+ ctx.fillText(label+'　·　'+sky,w,footer*.36,w*.65)
  ctx.font='500 '+w*.018+'px monospace';ctx.fillStyle='#98603d'
  ctx.fillText('SUNSHINE-LANG.GITHUB.IO',w,footer*.72)
  const link=document.getElementById('saveCard')
- link.download='Sunshine-'+label+(dusk?'-日落':'')+'.png'
+ link.download='Sunshine-'+label+'-'+sky+'.png'
  link.href=out.toDataURL('image/png')
  document.getElementById('postcard').showModal()
 }

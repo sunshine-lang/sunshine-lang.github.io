@@ -91,7 +91,7 @@ dt{font-weight:650}dd{margin:0}.face{width:100px;border-radius:14px;float:right;
  dd,dt{font-size:14px}dl{gap:9px 14px}.face{width:77px}
 }
 @media(max-height:540px) and (pointer:coarse){
- #stick{height:92px;width:92px}#minimap{width:65px;height:65px}#prompt{bottom:29px}#trip{top:14px}#toast{top:83px}
+ #stick{height:92px;width:92px}#minimap{width:65px;height:65px}#prompt{bottom:29px}#trip{top:65px}#toast{top:112px}
 }
 
 
@@ -127,7 +127,7 @@ dt{font-weight:650}dd{margin:0}.face{width:100px;border-radius:14px;float:right;
 .postcard-body{background:#e3d8be;padding:24px}
 #print{display:block;max-height:62dvh;max-width:100%;width:auto;height:auto;margin:auto;box-shadow:0 7px 24px #4d372633}
 .postcard-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 0;font-size:14px}
-@media(min-width:961px) and (max-width:1300px){
+@media(min-width:961px) and (max-width:1599px){
  #trip{top:89px}#toast{top:144px}
 }
 @media(max-width:1090px){#view span{display:none}.top-actions{gap:6px}.hudbtn{height:40px;padding:0 11px}.small-action{min-width:40px;padding:0}}
@@ -156,3 +156,40 @@ dt{font-weight:650}dd{margin:0}.face{width:100px;border-radius:14px;float:right;
 }
 .guide-actions{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center}
 #quality{margin:0;font-size:14px}
+
+/* The weather panel is non-modal so changes are visible while choosing. */
+.climate,.forecast-heading,.sky-choices,#autoSky{display:flex;align-items:center}
+.climate{position:relative;gap:inherit;pointer-events:auto}
+.gamehead:has(#forecast[aria-expanded=true]){z-index:7}
+#forecast svg:last-child{width:12px;height:12px}
+#forecast svg:first-child{color:#b75721}
+#forecast[data-condition=rain] svg,#forecast[data-condition=cloudy] svg{color:#285f7b}
+#forecast[aria-expanded=true],#sound[aria-pressed=true]{color:#fff7dd;background:#175459;border-color:#fffefa}
+#forecast[aria-expanded=true] svg{color:inherit}
+#weatherMenu{position:absolute;top:calc(100% + 11px);left:0;width:min(300px,calc(100vw - 28px));padding:17px 18px 14px;color:var(--ink);background:var(--sheet);border:1px solid white;border-radius:18px;box-shadow:0 8px 30px #152e3d36}
+.forecast-heading{justify-content:space-between;line-height:1.4}
+#autoSky{gap:8px;font-size:13px}
+#autoSky i{background:#a4ada4;width:32px;border-radius:12px;padding:3px}
+#autoSky i:after{content:'';display:block;width:14px;height:14px;background:white;border-radius:50%}
+#autoSky[aria-checked=true] i{background:#17645c}
+#autoSky[aria-checked=true] i:after{margin-left:auto}
+.sky-choices{gap:8px;margin:14px 0 9px}
+.sky-choices button{flex:1;font-size:13px;border-radius:11px;font-weight:600;line-height:27px;border:2px solid transparent;padding:2px}
+.sky-choices button[aria-pressed=true],.sky-choices button:hover{border-color:#276c62;background:#ecf4ed;color:#194d4b}
+.sky-choices i{position:relative;display:grid;place-content:center;background:linear-gradient(#66b9df,#b6e6ed 73%,#40adb0 74%,#40949e);height:57px;border-radius:7px;overflow:hidden;color:#fff4b6;padding-bottom:10px}
+.sky-choices i:after{content:'';position:absolute;bottom:0;inset-inline:0;height:18px;background:#26535a;clip-path:polygon(0 22%,15% 38%,21% 66%,42% 78%,42% 100%,62% 100%,65% 78%,78% 64%,88% 35%,100% 27%,100% 100%,0 100%)}
+.sky-choices svg{width:25px;height:25px;stroke-width:1.6}
+.sky-choices [data-sky=cloudy] i{background:linear-gradient(#789dbb,#d5dfe0 73%,#678fa1 74%);color:white}
+.sky-choices [data-sky=rain] i{background:linear-gradient(#3d5c79,#879db3 73%,#3c667f 74%);color:#e2f9ff}
+#forecastNote{font-size:12px;line-height:1.65;color:var(--soft)}
+@media(max-width:760px),(pointer:coarse){
+ .climate{position:absolute;right:43px;top:calc(64px - var(--gap));gap:6px}
+ #forecast{min-width:42px;gap:2px;padding-inline:6px}
+ #forecast svg:last-child{width:10px}
+ #weatherMenu{left:auto;right:-43px}
+}
+@media(max-width:560px){
+ #trip{top:115px;left:auto;right:var(--gap);transform:none;width:auto;max-width:calc(100% - 125px)}
+ .afloat #trip{top:164px}
+ .afloat #toast{top:214px}
+}
