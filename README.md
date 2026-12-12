@@ -1,12 +1,21 @@
-# Sunshine 海边小镇 · V1.0 体验版
+# Sunshine 海边小镇 · V1.1 预览版
 
-[进入小镇](https://sunshine-lang.github.io/)　·　[个人主页](https://sunshine-lang.github.io/home.html)
+[线上小镇](https://sunshine-lang.github.io/)　·　[个人主页](https://sunshine-lang.github.io/home.html)
+
+本地构建后，打开 `dist/index.html` 即可体验当前版本。预览分支和线上版本可能不同。
 
 ![Sunshine 海边小镇](.github/assets/portfolio-preview.png)
 
 我是 Sunshine。我自己画界面、写代码，把想法做成用得上的 AI 产品。
 
 走进电脑工坊可以查看 Valet 的一次模拟任务记录，去印刷店可以翻阅 Sfumato AI 的图文成品。书屋里有两篇开发手记，西岸码头记录了我的开源贡献。还可以登上灯塔，或找找广场上晒太阳的橘猫。
+
+## V1.1 体验路线
+
+1. 在广场按 T 看日落。街灯亮起后按 P，可以保存去掉操作界面的明信片。图片在浏览器内生成。
+2. 按 M 选择「去西岸码头开船」，或走到码头按 B 上船。按 W、S 前进或倒车，A、D 掌舵，Shift 加速。手机用摇杆。按 E 自动返航，码头附近按 E 下船。
+3. 打开海图，选择珊瑚湾、灯塔岬或风帆湾，靠近三座浮标后，明信片会带一枚环岛纪念章。游戏范围限于近海，远处的岛屿和帆船是布景。
+4. 去电脑工坊回放 Valet 的一次实际测试。去印刷店切换笔记、分镜和成品。笔记和分镜由已公开的成品反推，未接入在线 AI 服务。
 
 ## 逛小镇
 
@@ -18,4 +27,4 @@
 
 使用 Node.js 22 或更高版本。运行 `npm ci` 安装锁定的依赖，运行 `npm run dev` 打开本地服务。修改 HTML、CSS 或静态资源后重新运行开发命令。
 
-运行 `npm run build` 打包。GitHub Actions 在 main 分支更新时部署 dist。小镇入口为 index.html，普通主页为 home.html。旧版作品集保存在 legacy 中，不参与本次构建。
+运行 `npm test` 检查陆地基础通行范围和航线。运行 `npm run build` 打包。GitHub Actions 在 main 分支更新时部署 dist。小镇入口为 index.html，普通主页为 home.html。旧版作品集保存在 legacy 中，不参与本次构建。

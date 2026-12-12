@@ -1,7 +1,7 @@
 import { copyFile, mkdir, readdir } from 'node:fs/promises'
 
 // Only the public site belongs in the Pages artifact.
-const pages = ['index.html', 'home.html', 'site.css', 'town.css', 'common.js']
+const pages = ['index.html', 'home.html', 'site.css', 'town.css', 'exhibits.css', 'common.js']
 const assets = [
   'avatar.jpg', 'person.jpg', 'name.svg', 'workroom.png', 'valet.png',
   'cover.webp', 'token.webp', 'generation.webp', 'three-LICENSE.txt',

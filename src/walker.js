@@ -128,9 +128,10 @@ export function createWalker(){
     return {s,shoulder,elbow,hand,leg,knee,foot}
   })
   let phase=0,last=0,pace=0,jump=0
-  function animate(time,speed=0,airborne=false){
+  function animate(time,speed=0,airborne=false,helm=false){
     const dt=min(.065,max(0,time-last))
     last=time
+    if(helm){pace=0;jump=0}
     const speedAbs=min(abs(speed),7)
     pace+=(speedAbs-pace)*(1-Math.exp(-18*dt))
     jump+=(Number(airborne)-jump)*(1-Math.exp(-23*dt))
@@ -151,6 +152,7 @@ export function createWalker(){
     }
     hip.rotation.y=-.107*swing*motion
     body.rotation.set(.014+.045*motion+.21*run+.012*sin(time*2.3),.229*swing*motion,.026*motion*sin(a))
+    if(helm)body.rotation.set(.12+.016*sin(time*2.1),0,.014*sin(time*1.7))
     pack.rotation.x=.041*sin(2*a+.5)*motion
     pack.position.y=.279+.012*motion*cos(2*a+.5)
     head.rotation.set(-.6*body.rotation.x+.018*motion*sin(2*a),-.096*motion*swing+.096*sin(time*1.13)*(1-motion),-.021*sin(a)*motion)
@@ -174,6 +176,11 @@ export function createWalker(){
       shoulder.rotation.z=s*(.122+.022*sin(time*2)+jump*.58)
       elbow.rotation.x=-.225-motion*(.36+.78*run)-.25*jump
       hand.rotation.x=-.06+.072*motion*s*swing
+      if(helm){
+        shoulder.rotation.set(-.92,0,-s*.12)
+        elbow.rotation.x=-.86
+        hand.rotation.x=.12
+      }
     }
   }
   root.userData.update=animate

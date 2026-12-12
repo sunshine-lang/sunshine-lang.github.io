@@ -9,11 +9,11 @@ export function localToMap(h,x,z){
  return {x:h.x+c*x+s*z,z:h.z+c*z-s*x}
 }
 export const places=[
- {id:'valet',title:'Valet 电脑工坊',note:'一条 Agent 的运行记录',color:'#166456',...localToMap(houses[0],-.62,1.91),face:-.376,icon:'monitor'},
- {id:'sfumato',title:'Sfumato 印刷店',note:'翻阅三张大模型图解',color:'#b94920',...localToMap(houses[1],-.42,2.08),face:.653,icon:'printer'},
+ {id:'valet',title:'Valet 电脑工坊',note:'分步回放一次 Agent 运行',color:'#166456',...localToMap(houses[0],-.62,1.91),face:-.376,icon:'monitor'},
+ {id:'sfumato',title:'Sfumato 印刷店',note:'看笔记、分镜与图文成品',color:'#b94920',...localToMap(houses[1],-.42,2.08),face:.653,icon:'printer'},
  {id:'library',title:'灯塔书屋',note:'两篇开发手记',color:'#345d90',...localToMap(houses[2],0,.93),face:0,icon:'book'},
  {id:'tower',title:'东岸灯塔',note:'瞭望全岛，认识 Sunshine',color:'#b14e2b',x:18,z:-10.95,face:0,icon:'sun'},
- {id:'pier',title:'西岸码头',note:'开源项目与贡献',color:'#166977',x:-32.9,z:6,face:-Math.PI/2,icon:'merge'},
+ {id:'pier',title:'西岸码头',note:'驾船出海 · 开源贡献',color:'#166977',x:-32.9,z:6,face:-Math.PI/2,icon:'merge'},
  {id:'cat',title:'橘猫的午后',note:'一位晒太阳的朋友',color:'#ad621d',x:4.39,z:5.54,face:.69,icon:'cat'}
 ]
 export const start={x:0,z:11.8}
@@ -42,6 +42,7 @@ export function makeNavigation(){
       add(-2.45,-.92,1.68,1.08,1.55)
    }
  }
+ for(const side of [-1,1])for(const [x,z] of [[4.53,7.55],[4.1,10.75],[1.97,-7.73],[5.25,2.68]])disk(x*side,z,.36,.75)
  for(const x of [-4.32,4.32])disk(x,3.06,.10,5.8)
  disk(18,-14,2.16,14)
  disk(5.75,5.04,.67,.66)
@@ -61,14 +62,19 @@ export function makeNavigation(){
  function inside(x,z){
    return houses.find(h=>Math.abs((x-h.x)*Math.cos(h.a)-(z-h.z)*Math.sin(h.a))<3.82&&Math.abs((x-h.x)*Math.sin(h.a)+(z-h.z)*Math.cos(h.a))<3.23)
  }
+ const route=routePlanner(blocked,.38,164,140,-35.5,-26)
+ return {disk,wall,blocked,inside,route,solids}
+}
+
+export function routePlanner(blocked,cell,W,H,x0,z0){
  function clear(a,b,r=.39){
    const n=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.13)
    for(let i=1;i<=n;i++)if(blocked(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,r))return false
    return true
  }
  // Cached walkability grid. Routes never cross a diagonal wall or snap through a doorway.
- const cell=.38,W=164,H=140,N=W*H,walk=new Uint8Array(N)
- const point=i=>({x:i%W*cell-35.5,z:Math.floor(i/W)*cell-26})
+ const N=W*H,walk=new Uint8Array(N)
+ const point=i=>({x:i%W*cell+x0,z:Math.floor(i/W)*cell+z0})
  let didBake=false
  function route(from,to){
    if(clear(from,to))return [to]
@@ -110,5 +116,5 @@ export function makeNavigation(){
    }
    return result
  }
- return {disk,wall,blocked,inside,route,solids}
+ return route
 }

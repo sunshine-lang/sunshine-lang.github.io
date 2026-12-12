@@ -10,6 +10,7 @@ void main(){
   gl_Position.z=gl_Position.w*.99997;
 }`
 const skyFragment = `
+uniform float dusk;
 varying vec3 dir;
 void main(){
   vec3 d=normalize(dir);
@@ -19,6 +20,13 @@ void main(){
   sky=mix(sky,vec3(1.,.86,.48),.4*pow(sun,12.));
   sky+=vec3(.63,.53,.24)*pow(sun,160.);
   sky=mix(sky,vec3(1.,1.,.85),smoothstep(.9982,.9986,sun));
+  vec3 sunset=mix(vec3(1.,.52,.19),vec3(.93,.28,.18),smoothstep(.01,.28,d.y));
+  sunset=mix(sunset,vec3(.18,.14,.39),smoothstep(.21,.69,d.y));
+  sunset=mix(sunset,vec3(.024,.042,.19),smoothstep(.58,1.,d.y));
+  float glow=max(dot(d,normalize(vec3(-.375,.234,-1.))),0.);
+  sunset+=vec3(.68,.42,.09)*pow(glow,19.)+vec3(.9,.61,.24)*pow(glow,195.);
+  sunset=mix(sunset,vec3(1.,.986,.67),smoothstep(.9979,.99822,glow));
+  sky=mix(sky,sunset,dusk);
   gl_FragColor=vec4(sky,1.);
   #include <colorspace_fragment>
 }`
@@ -30,6 +38,7 @@ void main(){
 }`
 const waterFragment = `
 uniform float time;
+uniform float dusk;
 varying vec3 pos;
 float hash(vec2 p){
   vec3 p3=fract(p.xyx*vec3(.1031,.103,.0973));
@@ -48,9 +57,10 @@ void main(){
   float dist=length(cameraPosition-pos);
   float band=noise(p*.5+vec2(.15,.07)*time);
   float foam=noise(p*vec2(2.,4.)+.25*time);
-  vec2 along=vec2(p.y*.5,p.x*2.4);
-  vec2 across=vec2(p.x*.5,p.y*2.4);
-  float wave=noise(mix(along,across,smoothstep(.3,.86,abs(normalize(p+0.001).y)))+vec2(.12,.83)*time);
+  vec2 ray=normalize(p-cameraPosition.xz+vec2(.0001));
+  vec2 ripple=vec2(length(p-cameraPosition.xz)*2.45,atan(ray.y,ray.x)*min(dist,46.)*.57);
+  float wave=noise(ripple+vec2(.68,.15)*time+band);
+  float glitter=noise(p*vec2(1.76,3.18)-vec2(.37,.83)*time);
   float shoal=1.-smoothstep(.2,16.,d+band*2.);
   vec3 sea=mix(vec3(.012,.285,.485),vec3(.055,.66,.636),shoal);
   sea=mix(sea,vec3(.42,.87,.69),1.-smoothstep(0.,3.2,d+band));
@@ -60,7 +70,12 @@ void main(){
   white+=smoothstep(.66,.79,wave)*.24+step(.91,foam)*.46;
   sea+=vec3(.022,.06,.055)*(step(.42,band)-.45);
   sea=mix(sea,vec3(.89,.996,.99),min(white,1.)*(1.-smoothstep(12.,58.,dist)));
-  sea=mix(sea,vec3(.59,.83,.89),smoothstep(31.,134.,dist));
+  float reflection=pow(max(dot(ray,normalize(vec2(-.375,-1.))),0.),23.);
+  vec3 evening=mix(vec3(.042,.102,.21),vec3(.13,.3,.36),shoal);
+  evening+=vec3(.14,.07,.055)*wave+vec3(.28,.16,.085)*white;
+  evening+=reflection*vec3(1.3,.49,.13)*(.2+smoothstep(.54,.87,wave)+.44*glitter);
+  sea=mix(sea,evening,dusk);
+  sea=mix(sea,mix(vec3(.59,.83,.89),vec3(1.,.50,.26),dusk),smoothstep(42.,144.,dist));
   gl_FragColor=vec4(sea,1.);
   #include <colorspace_fragment>
 }`
@@ -73,15 +88,15 @@ export function createCoast(){
   const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   const pick=a=>a[Math.floor(rng()*a.length)]
   const noHit=()=>{}
-  const shine={value:0}
+  const shine={value:0},dusk={value:0}
   const horizon=new THREE.Mesh(new THREE.SphereGeometry(180,36,16),new THREE.ShaderMaterial({
-    vertexShader:skyVertex,fragmentShader:skyFragment,side:THREE.BackSide,depthWrite:false,fog:false
+    uniforms:{dusk},vertexShader:skyVertex,fragmentShader:skyFragment,side:THREE.BackSide,depthWrite:false,fog:false
   }))
   horizon.frustumCulled=false
   horizon.renderOrder=-100
   horizon.raycast=noHit
   const ocean=new THREE.Mesh(new THREE.PlaneGeometry(360,360),new THREE.ShaderMaterial({
-    uniforms:{time:shine},vertexShader:waterVertex,fragmentShader:waterFragment
+    uniforms:{time:shine,dusk},vertexShader:waterVertex,fragmentShader:waterFragment
   }))
   ocean.position.y=-1
   ocean.rotation.x=-pi/2
@@ -177,7 +192,7 @@ export function createCoast(){
   // Groups of islands leave patches of open sea in each direction.
   for(const [cx,cz,sx,h,sz] of [[-38,-48,15,10,9],[17,-61,19,14,12],[50,-25,10,8,13],[62,19,15,13,21],[-10,61,22,11,9],[-54,34,12,7,14],[-79,-8,19,16,14],[42,50,13,8,8],[-21,-70,17,13,10]]){
     for(let k=0;k<7;k++){
-      const x=cx+sx*(rng()-.5)*1.45,z=cz+sz*(rng()-.5)*1.34
+      const x=cx*1.5+sx*(rng()-.5)*1.45,z=cz*1.5+sz*(rng()-.5)*1.34
       const tall=h*(.42+rng()*.76)
       const r=sx*(.19+.19*rng()),d=sz*(.19+.23*rng())
       const ry=rng()*tau
@@ -210,7 +225,7 @@ export function createCoast(){
   const boats=[]
   for(const [x,z,yaw,accent,scale] of [[-42,-10,-.5,coral,.88],[-35,17,1,gold,.67],[-15,-37,-.24,0xd75f5a,1],[36,-1,1.15,coral,1.1],[19,39,2.85,gold,.9],[40,21,.51,0x164f6c,.74],[-34,-29,.97,0xe49a44,.62],[-25,38,-.55,0xce6647,.56]]){
     const boat=new THREE.Group()
-    boat.position.set(x,-.96,z);boat.rotation.y=yaw;boat.scale.setScalar(scale);root.add(boat)
+    const k=59/Math.hypot(x,z);boat.position.set(x*k,-.96,z*k);boat.rotation.y=yaw;boat.scale.setScalar(scale);root.add(boat)
     shape(new THREE.CylinderGeometry(1,.7,.69,12).scale(2.85,1,1),navy,0,.255,0)
     shape(new THREE.CylinderGeometry(1,1,.16,12).scale(2.88,1,1.025),chalk,0,.67,0)
     box(0xa5794c,0,3.42,0,.082,5.56,.082)
@@ -300,6 +315,11 @@ export function createCoast(){
     l.scale.x=-1;l.raycast=r.raycast=noHit
     bird.add(l,r);root.add(bird)
     gulls.push(bird)
+  }
+  const dayCloud = new THREE.Color(0xffffff), eveningCloud = new THREE.Color(0xffaf96)
+  root.userData.dusk=value=>{
+    dusk.value=value
+    raw.color.copy(dayCloud).lerp(eveningCloud,value)
   }
   root.userData.update=(t=0)=>{
     shine.value=t%16384

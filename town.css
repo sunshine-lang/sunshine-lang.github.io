@@ -107,3 +107,50 @@ dt{font-weight:650}dd{margin:0}.face{width:100px;border-radius:14px;float:right;
  #tips span{display:none}#tips span.mobilehelp{display:inline}
 }
 @media(max-width:740px){#map .bar{min-height:45px}}
+
+/* Camera and sky controls share the background and hit area of the map. */
+.small-action{height:45px;min-width:45px;padding:0;justify-content:center}
+#weather[aria-pressed=true]{background:#ffda93;color:#713713;border-color:#ffedbb}
+#prompt{display:flex;align-items:center;gap:10px;max-width:calc(100% - 20px)}
+#launch{background:#fff6db;color:#193f43;border:1px solid #fffefa}
+#launch kbd{background:#21555a;color:#fff}
+#seaRoute{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:13px 14px;margin:0 0 10px;background:#17535b;color:#fffdf2;border-radius:10px;font-weight:650;font-size:15px}
+#seaRoute:hover{background:#206d73}
+#seaRoute small{display:block;font-weight:400;font-size:13px;opacity:.87}
+#seaRoute svg:last-child{margin-left:auto}
+#seaPanel{position:absolute;bottom:var(--gap);right:calc(var(--gap) + 55px);padding:11px 16px;display:flex;align-items:center;gap:15px;font-size:14px}
+#seaPanel b{font:600 13px Menlo,monospace}
+.afloat #jump,.afloat #view,.afloat #tips{display:none}
+.afloat #run{width:62px;height:62px}
+.afloat #minimap{border:2px solid #286571}
+#postcard{width:min(790px,95vw)}
+.postcard-body{background:#e3d8be;padding:24px}
+#print{display:block;max-height:62dvh;max-width:100%;width:auto;height:auto;margin:auto;box-shadow:0 7px 24px #4d372633}
+.postcard-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 0;font-size:14px}
+@media(min-width:961px) and (max-width:1300px){
+ #trip{top:89px}#toast{top:144px}
+}
+@media(max-width:1090px){#view span{display:none}.top-actions{gap:6px}.hudbtn{height:40px;padding:0 11px}.small-action{min-width:40px;padding:0}}
+@media(max-width:760px),(pointer:coarse){
+ .small-action,#view,#mapBtn{width:37px;min-width:37px;padding:0;justify-content:center}.hudbtn{height:37px;font-size:12px}
+ .small-action svg,#view svg,#mapBtn svg{width:18px;height:18px}
+ .top-actions{gap:5px}
+ #seaPanel{top:122px;right:var(--gap);bottom:auto;gap:8px;font-size:12px;padding:8px 11px}
+ #seaPanel b{font-size:11px}
+ #prompt{gap:7px}#prompt .action{padding:10px 15px;font-size:14px}
+ #seaRoute{font-size:14px;padding:8px 10px}#seaRoute small{font-size:12px}
+ .postcard-body{padding:16px}.postcard-foot{font-size:12px;margin-top:16px}.postcard-foot .cta{font-size:13px;padding:10px 13px}
+}
+@media(max-width:420px){#hud{--gap:10px}.badge{padding:9px 10px}.badge img{width:76px}.top-actions a{padding:0 9px}}
+@media(max-width:365px){.top-actions a svg{display:none}.top-actions{gap:3px}.badge{padding:8px}.badge img{width:66px}.badge small{font-size:10px}.hudbtn{font-size:11px}.small-action,#view,#mapBtn{min-width:34px;width:34px}}
+@media(max-height:540px) and (pointer:coarse){#prompt{bottom:20px}#seaPanel{top:auto;bottom:15px;right:16px}.afloat #touchBtns{bottom:65px}}
+
+.action:hover,#trip button:hover{color:#fff}
+#seaRoute{line-height:1.45}
+@media(max-width:490px){
+ #trip{top:75px;left:54%;width:49%}
+ #trip button{font-size:12px;padding-inline:10px;width:100%;justify-content:center}
+ #trip svg:first-child{display:none}
+ #trip span{overflow:hidden;text-overflow:ellipsis}
+ #toast{top:170px}
+}

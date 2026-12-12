@@ -3,6 +3,9 @@ import {makeNavigation,houses,places,localToMap,start} from './navigation.js'
 import {village} from './village.js'
 import {createWalker} from './walker.js'
 import {atlas} from './map.js'
+import {harbor} from './harbor.js'
+import {berth,buoys} from './waters.js'
+import {atmosphere,makeCard} from './atmosphere.js'
 
 const $=id=>document.getElementById(id)
 const canvas=$('world'),V=(...xyz)=>new T.Vector3(...xyz)
@@ -23,7 +26,8 @@ Object.assign(sun.shadow.camera,{left:-29,right:29,top:27,bottom:-27,near:.5,far
 sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.normalBias=.035;sun.shadow.bias=-.00038;sun.shadow.radius=2.5
 const rim=new T.DirectionalLight(0xe5f7ff,.52);rim.position.set(7,12,-12)
-scene.add(light,sun,rim)
+const interior=new T.PointLight(0xffd598,0,6)
+scene.add(light,sun,rim,interior)
 const nav=makeNavigation()
 const town=village(scene,nav)
 const actor=createWalker()
@@ -39,7 +43,10 @@ scene.add(actorShade)
 const flag=new T.Mesh(new T.RingGeometry(.26,.355,36),new T.MeshBasicMaterial({color:0xfffbde,side:T.DoubleSide,transparent:true}))
 flag.rotation.x=-Math.PI/2;scene.add(flag)
 const player={...start}
-const map=atlas(walkTo,reset,player)
+const voyage=harbor(scene,toast,disembark)
+const weather=atmosphere({scene,town,renderer,light,sun,rim})
+const pier=places.find(p=>p.id==='pier')
+const map=atlas(walkTo,reset,player,voyage,()=>near===pier?board():walkTo({...pier,embark:true,title:'码头出海'}))
 const keys=new Set(),clamp=T.MathUtils.clamp
 const distance=p=>Math.hypot(p.x-player.x,p.z-player.z)
 const lerpAngle=(x,y,t)=>x+Math.atan2(Math.sin(y-x),Math.cos(y-x))*t
@@ -49,7 +56,7 @@ let elevated=false,saveAngles=null
 let yaw=0,pitch=.052,zoom=5.05,arm=5.05,firstPerson=false,room=null,near=null,face=Math.PI
 let speed=0,height=0,lift=0,elapsed=0,attention=0,secondsSinceLook=10
 let trail=[],goal=null,noticeTimer=0,helpUsed=false,tripDir=null
-const goNames={valet:'打开 Valet 运行记录',sfumato:'翻看 Sfumato 图文',library:'阅读开发手记',cat:'摸摸橘猫',tower:'探访东岸灯塔',pier:'查看开源贡献'}
+const goNames={valet:'回放 Valet 运行记录',sfumato:'拆解 Sfumato 图文',library:'阅读开发手记',cat:'摸摸橘猫',tower:'探访东岸灯塔',pier:'查看开源贡献'}
 function toast(text,time=2600){
  clearTimeout(noticeTimer);$('toast').textContent=text;$('toast').hidden=false
  noticeTimer=setTimeout(()=>$('toast').hidden=true,time)
@@ -58,6 +65,7 @@ function used(){
  if(!helpUsed){helpUsed=true;$('tips').classList.add('used')}
 }
 function cancelTrip(){
+ voyage.cancel()
  trail=[];goal=null;tripDir=null;$('trip').hidden=true
 }
 function walkTo(p){
@@ -70,6 +78,7 @@ function walkTo(p){
  flag.position.set(trail.at(-1).x,.069,trail.at(-1).z)
 }
 function reset(){
+ if(voyage.active)voyage.land()
  if(elevated)descend()
  cancelTrip();clearInput()
  Object.assign(player,start);height=lift=speed=0;yaw=0;face=Math.PI;pitch=.052;zoom=arm=5.05
@@ -78,6 +87,34 @@ function reset(){
 function freeze(){
  clearInput();$('toast').hidden=true
 }
+function board(){
+ if(near!==pier||voyage.active||openDialog())return
+ freeze();cancelTrip();used();voyage.board()
+ firstPerson=false;near=null
+ yaw=voyage.bearing;pitch=.24
+ $('game').classList.add('afloat')
+ $('area').textContent='西岸航道'
+ $('launch').hidden=true;$('prompt').hidden=false;$('seaPanel').hidden=false
+ $('act').querySelector('span').textContent='自动返航'
+ $('run').textContent='加速'
+ map.update()
+}
+function disembark(){
+ freeze();cancelTrip()
+ Object.assign(player,{x:pier.x,z:pier.z})
+ face=Math.PI/2;yaw=Math.PI/2;pitch=.075;near=null;speed=height=lift=0
+ $('game').classList.remove('afloat')
+ $('seaPanel').hidden=true;$('run').textContent='跑'
+ $('viewText').textContent='第一人称'
+ map.update();toast('已靠岸，欢迎回到小镇。')
+}
+function snapshot(){
+ if(openDialog())return
+ freeze()
+ makeCard(renderer,scene,cam,$('area').textContent,weather.isDusk,voyage.seen.size)
+}
+$('camera').onclick=snapshot
+$('launch').onclick=board
 $('climb').onclick=()=>{
   $('tower').close()
   saveAngles=[yaw,pitch];elevated=true;yaw=-2.17;pitch=.34
@@ -92,6 +129,13 @@ function descend(){
   $('act').querySelector('span').textContent=goNames.tower
 }
 function interact(){
+ if(voyage.active){
+   if(voyage.target===berth){voyage.cancel();return}
+   freeze()
+   if(Math.hypot(voyage.pos.x-berth.x,voyage.pos.z-berth.z)<2.75)voyage.land()
+   else voyage.go(berth)
+   return
+ }
  if(elevated){descend();return}
  if(!near||openDialog())return
  freeze();cancelTrip()
@@ -104,6 +148,7 @@ function profileMap(){
 }
 function help(){if(openDialog())return;freeze();$('controls').showModal()}
 function setView(){
+ if(voyage.active)return
  if(elevated)descend()
  firstPerson=!firstPerson;$('viewText').textContent=firstPerson?'第三人称':'第一人称'
  pitch=firstPerson?.04:.052
@@ -115,7 +160,7 @@ $('guideMap').onclick=()=>{$('controls').close();profileMap()}
 $('act').onclick=interact
 $('view').onclick=setView
 $('cancelTrip').onclick=cancelTrip
-function jump(){if(!elevated&&!height&&lift===0){lift=5.45;used()}}
+function jump(){if(!voyage.active&&!elevated&&!height&&lift===0){lift=5.45;used()}}
 function clearInput(){
  keys.clear();touch.x=touch.y=0;stickId=null;$('stick').firstElementChild.style.transform=''
  dragging=null
@@ -131,6 +176,9 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)jump()}
  keys.add(e.code)
  if(e.repeat)return
+ if(e.code==='KeyT')weather.change()
+ if(e.code==='KeyP')snapshot()
+ if(e.code==='KeyB')board()
  if(e.code==='KeyM')profileMap()
  if(e.code==='KeyV')setView()
  if(e.code==='KeyH')help()
@@ -156,16 +204,35 @@ stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{
 $('jump').onpointerdown=jump
 $('run').onclick=()=>{touch.run=!touch.run;$('run').setAttribute('aria-pressed',touch.run)}
 const ray=new T.Raycaster(), ndc=new T.Vector2(),plane=new T.Plane(V(0,1,0),-.04)
-const clickTargets=[...town.shops,town.cat,town.coast.getObjectByName('lighthouse')].filter(Boolean)
+const seaPlane=new T.Plane(V(0,1,0),1)
+const clickTargets=[...town.shops,town.cat,voyage.craft,town.coast.getObjectByName('lighthouse')].filter(Boolean)
 function tap(x,y){
  ndc.set(x/innerWidth*2-1,1-y/innerHeight*2);ray.setFromCamera(ndc,cam)
+ if(voyage.active){
+   const hit=ray.intersectObjects(voyage.flags,true)[0]
+   if(hit){
+     let part=hit.object
+     while(part&&!voyage.flags.includes(part))part=part.parent
+     const mark=buoys[voyage.flags.indexOf(part)]
+     if(mark){voyage.go(mark);return}
+   }
+   const water=ray.ray.intersectPlane(seaPlane,V())
+   if(water){
+     const r=Math.hypot(water.x,water.z)
+     if(Math.hypot(water.x-berth.x,water.z-berth.z)<5)voyage.go(berth)
+     else if(r>27)voyage.go({x:water.x*Math.min(1,47/r),z:water.z*Math.min(1,47/r)})
+     else toast('要上岸，请点「自动返航」。')
+   }
+   return
+ }
  const ground=ray.ray.intersectPlane(plane,V())
  const hit=ray.intersectObjects(clickTargets,true)[0]
  let kind,object=hit?.object
  while(object&&!kind){
-   kind=object.userData.dest||(object.name==='lighthouse'?'tower':null)
+   kind=object.userData.dest||(object.name==='lighthouse'?'tower':object===voyage.craft?'boat':null)
    object=object.parent
  }
+ if(kind==='boat'){if(near===pier)board();else walkTo({...pier,embark:true,title:'码头出海'});return}
  if(kind){
    if(near?.id===kind&&(!room||hit.point.y>.4)){interact();return}
    if(!room){walkTo(places.find(t=>t.id===kind));return}
@@ -206,10 +273,26 @@ const markers=places.map((p,i)=>{
  let at=i<3?localToMap(houses[i],0,3.18):p
  return {el:b,pos:V(at.x,[6.64,6.84,11.4,8.1,1.84,1.41][i],at.z),p}
 })
+const seaLabels=buoys.map((b,i)=>{
+ const el=document.createElement('button')
+ el.className='landmark';el.style.setProperty('--t',b.color)
+ el.textContent=String.fromCharCode(65+i)+' · '+b.title
+ el.onclick=()=>voyage.go(b);el.hidden=true;$('landmarks').append(el)
+ return {el,pos:V(b.x,3.2,b.z),b}
+})
 function labels(){
  const slots=[]
+ for(const {el,pos,b} of seaLabels){
+   const q=pos.clone().project(cam),x=(q.x+1)*.5*innerWidth,y=(1-q.y)*.5*innerHeight
+   el.hidden=!voyage.active||q.z>1||q.z<0||x<59||x>innerWidth-59||y<106||y>innerHeight*.72||slots.some(pt=>Math.abs(x-pt.x)<130&&Math.abs(y-pt.y)<42)
+   if(!el.hidden){
+     slots.push({x,y})
+     el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-100%)'
+     el.classList.toggle('seen',voyage.seen.has(b.id))
+   }
+ }
  for(const {el,pos,p} of markers){
-   let show=!elevated&&!room&&near!==p&&distance(p)<(p.id==='cat'?4.95:p.id==='tower'?19:32)&&(!goal||goal.id===p.id)
+   let show=!voyage.active&&!elevated&&!room&&near!==p&&distance(p)<(p.id==='cat'?4.95:p.id==='tower'?19:32)&&(!goal||goal.id===p.id)
    const q=pos.clone().project(cam),x=(q.x+1)*.5*innerWidth,y=(1-q.y)*.5*innerHeight
    const w=innerWidth<650?54:75
    if(q.z>1||q.z<0||x<w||x>innerWidth-w||y<97||y>innerHeight*.79)show=false
@@ -233,6 +316,15 @@ function step(dt){
  }
  const f=down('KeyW','ArrowUp')-down('KeyS','ArrowDown')+touch.y
  const right=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft')+touch.x
+ if(voyage.active){
+   voyage.move(dt,clamp(f,-1,1),clamp(right,-1,1),keys.has('ShiftLeft')||keys.has('ShiftRight')||touch.run)
+   if(!voyage.active)return
+   if(!dragging&&(Math.abs(f)+Math.abs(right)>.06||voyage.target)&&secondsSinceLook>.96){
+     yaw=lerpAngle(yaw,voyage.bearing,1-Math.exp(-dt*4.8))
+     pitch=T.MathUtils.damp(pitch,.24,2.7,dt)
+   }
+   return
+ }
  let dx=f*Math.sin(yaw)+right*Math.cos(yaw),dz=-f*Math.cos(yaw)+right*Math.sin(yaw)
  let amount=Math.min(1,Math.hypot(dx,dz))
  let run=keys.has('ShiftLeft')||keys.has('ShiftRight')||touch.run
@@ -249,6 +341,7 @@ function step(dt){
      }
    }else{
      if(goal?.id&&secondsSinceLook>1.5)face=Math.PI-goal.face
+     if(goal?.embark&&near===pier){board();return}
      cancelTrip();speed=0
    }
  }
@@ -274,6 +367,7 @@ function step(dt){
  if(next!==near){
    near=next
    $('prompt').hidden=!near
+   $('launch').hidden=near!==pier
    if(near){
      used();$('act').querySelector('span').textContent=goNames[near.id]
      if(map.visit(near))toast(map.visited.size===6?'六处足迹都收集到了，谢谢你来逛小镇！':'新足迹 · '+near.title,1900)
@@ -284,6 +378,14 @@ function step(dt){
 }
 function camera(dt){
  const sin=Math.sin(yaw),cos=Math.cos(yaw),tilt=Math.cos(pitch),dy=Math.sin(pitch)
+ if(voyage.active){
+   actor.visible=true;actorShade.visible=false
+   const dist=zoom+2.3,angle=clamp(pitch,.085,.95)
+   cam.position.set(voyage.pos.x-sin*dist*Math.cos(angle),.7+dist*Math.sin(angle),voyage.pos.z+cos*dist*Math.cos(angle))
+   cam.lookAt(voyage.pos.x,.7,voyage.pos.z)
+   cam.updateMatrixWorld()
+   return
+ }
  // Pull the camera forward before it can cross a wall, and enter eye-level view indoors.
  if(elevated){
    actor.visible=false;actorShade.visible=false
@@ -328,6 +430,13 @@ function animate(now){
  elapsed+=dt
  const count=Math.ceil(dt/.0167)
  for(let i=0;i<count;i++)step(dt/count)
+ weather.update(dt)
+ if(room){
+   const lamp=localToMap(room,-.5,.18)
+   interior.position.set(lamp.x,3.22,lamp.z)
+ }
+ interior.intensity=T.MathUtils.damp(interior.intensity,room?(weather.isDusk?5.8:3.4):0,7,dt)
+ voyage.update(elapsed,actor)
  camera(dt)
  town.update(elapsed,attention>0?'cat':near?.id)
  flag.visible=trail.length>0
@@ -335,8 +444,16 @@ function animate(now){
  renderer.render(scene,cam)
  labels()
  if(elapsed-lastHUD>.085){
+   if(voyage.active){
+     const back=voyage.target===berth
+     const docked=Math.hypot(voyage.pos.x-berth.x,voyage.pos.z-berth.z)<2.75
+     $('trip').hidden=!voyage.target||back
+     if(!$('trip').hidden)$('cancelTrip').querySelector('span').textContent='驶向'+(voyage.target.title||'标记处')
+     $('act').querySelector('span').textContent=back?'取消返航':docked?'靠岸下船':'自动返航'
+     $('area').textContent=$('seaTitle').textContent
+   }
    map.draw($('radar'),yaw,trail);lastHUD=elapsed
-   $('game').dataset.location=room?.id||near?.id||'street'
+   $('game').dataset.location=voyage.active?'sea':room?.id||near?.id||'street'
  }
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.failTown()})

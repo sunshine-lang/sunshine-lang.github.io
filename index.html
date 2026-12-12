@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="version" content="1.0.0">
-<title>Sunshine · 海边小镇 · V1.0 体验版</title><meta name="description" content="在 Sunshine 的小镇里走一走。去电脑工坊看 Valet，去印刷店翻图文，或者在书屋读我的开发手记。">
+<meta name="version" content="1.1.0-preview.1">
+<title>Sunshine · 海边小镇 · V1.1 预览版</title><meta name="description" content="在 Sunshine 的小镇里走一走。去电脑工坊看 Valet，去印刷店翻图文，或者在书屋读我的开发手记。">
 <link href="site.css" rel="stylesheet"><link href="town.css" rel="stylesheet">
+<link rel="stylesheet" href="exhibits.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -37,6 +38,8 @@
 <svg viewBox="0 0 52 48" class="sunrise"><path d="M9 29a17 17 0 0 1 34 0" fill="#e87b34" stroke="none"/><path d="M26 2v6M14 6l3 5M6 15l5 3M38 6l-3 5m11 4-5 3" stroke="#cf692f" stroke-width="3"/><path d="M3 29h46M9 35h29M20 41h14" stroke="#234d54" stroke-width="3"/></svg>
 <span><img src="assets/name.svg" alt="Sunshine"><small id="area">海风广场</small></span></button>
 <div class="top-actions">
+<button class="hudbtn sheet small-action" id="weather" title="切换到日落（T）" aria-label="切换到日落" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 17h16M7 21h10M5 14a7 7 0 0 1 14 0M12 1v3M3 6l2 2m16-2-2 2"/></svg></button>
+<button class="hudbtn sheet small-action" id="camera" title="拍张明信片（P）" aria-label="拍张明信片"><svg viewBox="0 0 24 24"><path d="M3 6.5h4l2-3h6l2 3h4q1 0 1 1V19q0 1-1 1H3q-1 0-1-1V7.5q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <button class="hudbtn sheet" id="view" title="切换第一和第三人称（V）" aria-label="切换视角"><svg viewBox="0 0 24 24"><path d="M3 9V5h5M16 5h5v4M3 15v4h5m8 0h5v-4"/><circle cx="12" cy="12" r="4"/></svg><span id="viewText">第一人称</span></button>
 <button class="hudbtn sheet" id="mapBtn" aria-label="小镇地图" title="打开地图（M）"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></svg><span>地图</span></button>
 <a class="hudbtn sheet" href="home.html">个人主页 <i data-icon="out"></i></a>
@@ -45,7 +48,8 @@
 <div id="trip" hidden><button id="cancelTrip" title="停止带路"><i data-icon="compass"></i><span></span><i data-icon="x"></i></button></div>
 <button id="minimap" class="sheet" aria-label="放大小地图"><canvas width="312" height="312" id="radar"></canvas><span id="progress">足迹　0 / 6</span></button>
 <div id="toast" hidden role="status"></div>
-<div id="prompt" hidden><button class="action" id="act"><kbd>E</kbd><span></span><i data-icon="next"></i></button></div>
+<div id="seaPanel" class="sheet" hidden><span id="seaTitle"></span><b id="seaStat"></b></div>
+<div id="prompt" hidden><button id="launch" class="action" hidden><kbd>B</kbd><i data-icon="compass"></i>出海</button><button class="action" id="act"><kbd>E</kbd><span></span><i data-icon="next"></i></button></div>
 <button id="tips" class="sheet" aria-label="查看完整操作"><span class="mobilehelp">左手摇杆走动　右手拖动转向</span><span><kbd>WASD</kbd> 移动</span><span>拖动转向</span><span><kbd>Shift</kbd> 跑</span><span><kbd>空格</kbd> 跳</span><span><kbd>E</kbd> 互动</span></button>
 <button class="sheet" id="help" aria-label="操作说明">?</button>
 <div id="stick" aria-label="移动摇杆"><div></div></div>
@@ -53,15 +57,18 @@
 </div></main>
 <dialog id="map" aria-label="小镇地图"><form class="bar" method="dialog">小镇地图 <button class="close" aria-label="关闭地图"><i data-icon="x"></i></button></form>
 <div class="atlas"><div class="chart"><canvas id="chart" width="940" height="940" aria-label="点地图上的目的地可以自动步行前往"></canvas></div>
-<div class="maptext"><h2>想去哪里？</h2><p>点一个地方，我带你走过去。途中随时可以自己接着走。</p><div id="destinations"></div><button class="back-start" id="spawn"><i data-icon="reset"></i>回到出发点</button></div></div>
+<div class="maptext"><h2>想去哪里？</h2><p>点一个地方，我带你走过去。途中随时可以自己接着走。</p><button id="seaRoute"><i data-icon="compass"></i><span>去西岸码头开船<small>沿着海岸，寻找三座彩旗浮标</small></span><i data-icon="next"></i></button><div id="destinations"></div><button class="back-start" id="spawn"><i data-icon="reset"></i>回到出发点</button></div></div>
 </dialog>
-<dialog id="controls"><form class="bar" method="dialog">小镇指南 · V1.0 体验版 <button class="close" aria-label="关闭"><i data-icon="x"></i></button></form>
+<dialog id="postcard" aria-label="旅途明信片"><form class="bar" method="dialog">我的明信片<button class="close" aria-label="关闭明信片"><i data-icon="x"></i></button></form>
+<div class="postcard-body"><canvas id="print" aria-label="从当前视角拍下的海边小镇"></canvas><div class="postcard-foot"><span>照片仅保存在本机</span><a id="saveCard" class="cta" download="Sunshine.png">保存明信片 <i data-icon="down"></i></a></div></div></dialog>
+<dialog id="controls"><form class="bar" method="dialog">小镇指南 · V1.1 预览版 <button class="close" aria-label="关闭"><i data-icon="x"></i></button></form>
 <div class="inside"><h2>去海边走走</h2><p>脚下有六处可以拜访的地方。走进店里或靠近海边的地标，就可以查看作品、读手记、摸摸猫。</p>
 <dl><dt>行走</dt><dd>WASD、方向键或左下摇杆。也可以点路面让角色走过去。</dd>
 <dt>转向</dt><dd>拖动画面或用 Q、R 键。按 V 切换视角，滚轮拉近或拉远。</dd>
 <dt>跑跳</dt><dd>按住 Shift 跑步，按空格起跳。手机使用右下角按钮。</dd>
 <dt>互动</dt><dd>按 E 或点击靠近时出现的提示。按 Esc 关闭详情或停止带路。</dd>
-<dt>灯塔</dt><dd>靠近东岸灯塔，互动后可登上观景台，拖动环顾，按 E 返回。</dd><dt>地图</dt><dd>按 M 或点小地图，选择目的地。走进室内时镜头会自动靠近。</dd></dl>
+<dt>出海</dt><dd>打开地图选「去西岸码头开船」，也可以到码头按 B。用 W、S 前进和倒车，A、D 转向，Shift 加速。点海面可自动驾驶，按 E 自动返航。手机使用摇杆和返航按钮。</dd>
+<dt>旅拍</dt><dd>按 T 切换晴天和日落。按 P 拍照，保存一张没有操作按钮的明信片。</dd><dt>灯塔</dt><dd>靠近东岸灯塔，互动后可登上观景台，拖动环顾，按 E 返回。</dd><dt>地图</dt><dd>按 M 或点小地图，选择目的地。走进室内时镜头会自动靠近。</dd></dl>
 <button class="cta" id="guideMap">打开地图 <i data-icon="compass"></i></button></div></dialog>
 <dialog id="library"><form class="bar" method="dialog">灯塔书屋　/　开发手记<button class="close" aria-label="关闭"><i data-icon="x"></i></button></form>
 <div class="inside"><h2>两篇项目手记</h2><p>做翻译产品的时候，我开始琢磨，怎么知道 AI 的结果能不能用？</p><div id="articles">

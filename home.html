@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="version" content="1.0.0">
-<title>Sunshine · AI 产品与开发手记 · V1.0 体验版</title>
+<meta name="version" content="1.1.0-preview.1">
+<title>Sunshine · AI 产品与开发手记 · V1.1 预览版</title>
 <meta name="description" content="我是 Sunshine。我设计和开发 AI 产品。翻阅 Sfumato AI 的图文、查看 Valet 的运行记录，或在 3D 小镇里看看它们。">
 <meta name="theme-color" content="#f5f1e6">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="exhibits.css">
 </head>
 <body id="top">
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -49,9 +50,9 @@
 <div class="section-title"><h2>代表作品</h2><a class="link" href="https://github.com/sunshine-lang?tab=repositories">所有仓库 <i data-icon="out"></i></a></div>
 <div class="projects">
 <button class="project" data-open="sfumato"><span class="stage book"><img src="assets/token.webp" alt=""><img src="assets/generation.webp" alt=""><img src="assets/cover.webp" alt="Sfumato 图解大模型的三张成品"></span>
-<strong>Sfumato AI</strong><small>把长文和笔记排成知识图文。这里有三张插画，讲的是大模型如何一步步生成回答。</small><span class="go">翻看图文 <i data-icon="next"></i></span></button>
+<strong>Sfumato AI</strong><small>把长文和笔记排成知识图文。这里有三张插画，讲的是大模型如何一步步生成回答。</small><span class="go">看图文制作过程 <i data-icon="next"></i></span></button>
 <button class="project" data-open="valet"><span class="stage computer"><span class="window"><span class="winhead"><i></i><i></i><i></i><b>Valet　/　运行记录</b></span><span class="rowlog"><i data-icon="monitor"></i>模型调用 <em>qwen3.8-flash</em></span><span class="rowlog active"><i data-icon="compass"></i>工具调用 <em>slow_task</em></span><code>“seconds”　 2<br>“label”　　 “模拟任务”</code><span class="rowlog"><i data-icon="monitor"></i>模型调用 <em>qwen3.8-flash</em></span></span></span>
-<strong>Valet</strong><small>Agent 调用了什么工具，传了哪些参数？打开这次两秒的模拟任务，看看实际运行记录。</small><span class="go">看运行记录 <i data-icon="next"></i></span></button>
+<strong>Valet</strong><small>Agent 调用了什么工具，传了哪些参数？打开这次两秒的模拟任务，看看实际运行记录。</small><span class="go">回放这次任务 <i data-icon="next"></i></span></button>
 </div>
 <div class="smallwork">其他作品 <a href="https://github.com/sunshine-lang/geo-ai-skillkit">GEO AI SkillKit ↗</a><a href="https://github.com/sunshine-lang/dsh-plugins">DSH Plugins ↗</a></div>
 </section>
@@ -66,7 +67,7 @@
 <a class="item" href="https://github.com/bytedance/deer-flow/pull/5041"><time>DeerFlow　#5041</time><b>让脚本用个人令牌调用 API，用户可以随时撤销授权</b><i data-icon="out"></i></a></div></section>
 </div>
 <section class="page bio" id="about"><img alt="Sunshine 的插画头像" src="assets/avatar.jpg"><div><h2>关于我</h2><p>我从 AI 研发做起，做过模型推理评测，也参与过企业 AI 应用交付。现在做产品，我习惯拿手边的真实任务试一遍，再把遇到的问题和解决办法写下来。</p><a class="link" href="mailto:xiaoyd7up@gmail.com">xiaoyd7up@gmail.com <i data-icon="out"></i></a></div><a class="link" href="index.html">去小镇散步 <i data-icon="next"></i></a></section>
-</div></main><footer class="page"><span>© 2026 Sunshine · V1.0 体验版</span><a href="#top">回到顶部 ↑</a></footer></div>
+</div></main><footer class="page"><span>© 2026 Sunshine · V1.1 预览版</span><a href="#top">回到顶部 ↑</a></footer></div>
 
 <dialog id="valet" aria-label="Valet 运行记录"><form method="dialog" class="bar">Valet · 运行记录<button class="close" aria-label="关闭"><i data-icon="x"></i></button></form>
 <div class="inside"><h2>怎么确认 Agent 传对了参数？</h2><p>我让 Agent 模拟一个两秒的慢任务。这次运行总共用了 2.24 秒。要确认它给工具传了什么，就得打开实际记录。</p>

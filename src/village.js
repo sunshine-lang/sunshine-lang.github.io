@@ -4,6 +4,7 @@ import {createDesk} from './desk.js'
 import {createCat} from './cat.js'
 import {createPress} from './press.js'
 import {createCoast} from './coast.js'
+import {addDetails} from './details.js'
 import {houses} from './navigation.js'
 
 const V=(...a)=>new T.Vector3(...a),PI=Math.PI,TAU=2*PI
@@ -78,10 +79,12 @@ export function village(scene,nav){
  const shadowM=new T.MeshBasicMaterial({map:smap,transparent:true,depthWrite:false})
  const patches=[]
  const blob=(x,z,w,d)=>{dummy.position.set(x,.028,z);dummy.rotation.set(-PI/2,0,0);dummy.scale.set(w,d,1);dummy.updateMatrix();patches.push(dummy.matrix.clone())}
+ const treePlaces=[],lampPlaces=[],flagPieces=[],clusters=[]
  const trunk='#865035',iron='#214449',oak='#b56a37',cream='#ffdfac',gold='#ca933a'
- const greens=['#6d9d35','#558b46','#86b540','#a7bc38','#3e8146','#689e38']
+ const greens=['#608d33','#467e43','#7ea73b','#93ab38','#337149','#6d9c42']
  function tree(x,z,s=1,kind=0){
    nav.disk(x,z,.235*s,5.4*s)
+   treePlaces.push([x,z,s,kind])
    blob(x,z,s*4,s*3.5)
    put(branchG,x,s*1.5,z,.235*s,3*s,.235*s,trunk)
    if(kind!==2)for(let b=0;b<4;b++){
@@ -97,6 +100,7 @@ export function village(scene,nav){
      const a=j*2.4,r=j<9?1.05:.48
      const px=x+Math.cos(a)*s*r,pz=z+Math.sin(a)*s*r,y=s*(3.14+rand()*.52+(j<9?0:1.04)),scale=s*(.75+rand()*.58)
      ball(px,y,pz,scale,scale*.99,scale,pick(colors),a,.25)
+     if(Math.abs(x)<13&&z>-10)clusters.push([px,y,pz,scale,kind])
      if(!kind&&j%2===0)for(let k=0;k<3;k++){
        const u=a+rand()*1.9-.9
        ball(px+Math.cos(u)*scale*.93,y-scale*.37,pz+Math.sin(u)*scale*.93,.106*s,.11*s,.106*s,'#ff9220')
@@ -110,6 +114,7 @@ export function village(scene,nav){
  }
  function lamp(x,z,h=3.22){
    nav.disk(x,z,.14,h+.54)
+   lampPlaces.push([x,h+.06,z])
    blob(x,z,1.12,1.12);pole(x,h/2,z,.069,h,iron)
    for(const [y,r,l,col] of [[.15,.208,.3,iron],[.36,.131,.28,iron],[.46,.142,.06,gold],[h-.4,.1,.064,gold],[h-.25,.251,.083,iron],[h+.06,.181,.57,'#ffe3a4'],[h+.38,.296,.089,iron]])pole(x,y,z,r,l,col)
    for(const dx of [-.15,.15])for(const dz of [-.15,.15])pole(x+dx,h+.08,z+dz,.024,.62,iron)
@@ -121,6 +126,9 @@ export function village(scene,nav){
    for(let i=0;i<4;i++)piece(0,.54,i*.17-.259,2.45,.108,.148,oak)
    for(let i=0;i<3;i++)piece(0,.777+i*.164,-.35,2.45,.139,.094,oak)
    for(const side of [-.93,.93]){
+     piece(side,.77,0,.061,.075,.78,iron);piece(side,.634,.285,.067,.33,.068,iron)
+     piece(side,.806,.006,.113,.055,.794,oak)
+     for(let i=0;i<3;i++)piece(side,.777+i*.164,-.295,.04,.04,.02,gold)
      piece(side,.58,-.351,.094,1.16,.09,iron);piece(side,.253,.26,.09,.52,.1,iron);piece(side,.438,0,.091,.09,.76,iron)
    }
    nav.wall(x,z,2.48,.8,rot,1.26);blob(x,z,2.9,1.3)
@@ -158,10 +166,7 @@ export function village(scene,nav){
        line(last,pt,.018,'#544127')
        const a=last.clone().lerp(pt,.14),b=last.clone().lerp(pt,.85),c=a.clone().lerp(b,.5)
        c.y-=.48;c.z+=rand()*.18
-       const g=new T.BufferGeometry().setFromPoints([a,b,c])
-       g.computeVertexNormals()
-       const face=new T.Mesh(g,new T.MeshStandardMaterial({color:palette[j%4],side:T.DoubleSide}))
-       props.add(face)
+       flagPieces.push({a,b,c,color:palette[j%4]})
      }
      last=pt
    }
@@ -183,6 +188,11 @@ export function village(scene,nav){
    const part=(y,d,w,h,l,m,rx=0)=>box(x+Math.sin(a)*d,y,z+Math.cos(a)*d,w,h,l,m,a,0,rx)
    part(1.86,0,4.4,3.72,3.68,wall)
    part(.255,0,4.46,.51,3.74,'#bda787')
+   part(3.28,1.875,4.5,.138,.21,roof)
+   part(3.28,-1.875,4.5,.138,.21,roof)
+   for(const k of [-2.1,2.1]){
+     for(const dz of [1.86,-1.86])box(x+Math.cos(a)*k+Math.sin(a)*dz,1.83,z-Math.sin(a)*k+Math.cos(a)*dz,.155,3.7,.15,roof,a)
+   }
    for(const s of [-1,1])part(4.19,1.08*s,4.91,.22,2.65,roof,.54*s)
    part(4.43,0,4.33,.69,1.41,wall);part(3.84,0,4.33,.67,2.86,wall)
    part(1.16,1.891,1,2.15,.13,roof)
@@ -192,6 +202,13 @@ export function village(scene,nav){
      box(xx,1.84,zz,1.1,1.46,.097,cream,a)
      box(xx+Math.sin(a)*.06,1.84,zz+Math.cos(a)*.06,.916,1.29,.102,'#477079',a)
      box(xx+Math.sin(a)*.135,1.84,zz+Math.cos(a)*.135,.062,1.29,.063,cream,a)
+     box(xx+Math.sin(a)*.135,1.96,zz+Math.cos(a)*.135,.914,.068,.063,cream,a)
+     box(xx+Math.sin(a)*.18,1.1,zz+Math.cos(a)*.18,1.25,.22,.36,oak,a)
+     for(const k of [-.38,0,.38]){
+       const bx=xx+Math.sin(a)*.22+Math.cos(a)*k, bz=zz+Math.cos(a)*.22-Math.sin(a)*k
+       ball(bx,1.26,bz,.215,.2,.18,'#618640')
+       ball(bx,1.36,bz,.135,.126,.147,k?'#e96842':'#f6cb63')
+     }
    }
    box(x+1,4.66,z,.53,1.77,.61,wall);box(x+1,5.58,z,.65,.17,.72,roof)
    nav.wall(x,z,4.49,3.92,a);blob(x,z,7,7)
@@ -204,6 +221,7 @@ export function village(scene,nav){
  cottage(7.38,19.63,PI,'#f2dbb2','#347b7c')
  cottage(-19.59,-1.58,1.31,'#e5cda9','#ac5936')
  cottage(17.24,-3.69,-1.65,'#f4d589','#b35e3e')
+ const detail=addDetails({scene,clusters,treePlaces,lampPlaces,flagPieces,box,ball,pole,put,rockG,blob})
  for(const [geom,entries] of batches){
    const m=new T.InstancedMesh(geom,solid,entries.length)
    entries.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,new T.Color(color))})
@@ -222,7 +240,8 @@ export function village(scene,nav){
  cat.position.set(5.75,.061,5.04);cat.rotation.y=-.72;cat.userData.dest='cat';scene.add(cat)
  const catRug=new T.Mesh(new T.CylinderGeometry(1.05,1.08,.05,32),new T.MeshStandardMaterial({color:'#e7b658'}))
  catRug.position.set(5.75,.033,5.04);catRug.scale.z=.73;catRug.receiveShadow=true;scene.add(catRug)
- return {shops,cat,coast,props,update(t,active){
+ return {shops,cat,coast,props,detail,update(t,active){
+   detail.update(t)
    cat.userData.update(t,active==='cat')
    press.userData.update(t,active==='sfumato')
    desk.userData.update(t,active==='valet')

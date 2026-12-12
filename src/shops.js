@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
+import {poster, dressShop} from './shopDecor.js'
+
 const pi=Math.PI, half=pi/2
 const schemes={
   valet:{wall:'#f8e5be',accent:'#16736b',roof:'#327f7c',shade:'#19494a',trim:'#c99050',paper:'#154b49',text:'#ffedc0',title:'Valet'},
@@ -37,28 +39,7 @@ function nameplate(s,id){
   })
 }
 function printArt(id,variation){
-  return surface((c,w,h)=>{
-    c.fillStyle='#fff0c9';c.fillRect(0,0,w,h)
-    const colorSets=[['#e5733e','#779e90','#347280','#1c4852'],['#e5af52','#e18455','#9b5332','#573b34']]
-    const pal=colorSets[variation]
-    c.fillStyle=pal[0];c.beginPath();c.arc(variation?159:93,99,58,0,2*pi);c.fill()
-    if(id==='valet'){
-      for(let j=0;j<6;j++){
-        c.lineWidth=6;c.strokeStyle=pal[(j%3)+1];c.beginPath()
-        for(let x=0;x<=w;x+=2)c.lineTo(x,130+j*21+Math.sin(x*.035+.6*j)*34)
-        c.stroke()
-      }
-    }else{
-      pal.slice(1).forEach((t,i)=>{
-        c.fillStyle=t;c.beginPath();c.moveTo(0,h)
-        for(let x=0;x<=w;x++)c.lineTo(x,140+35*i+Math.sin(x*.031+2*i)*29)
-        c.lineTo(w,h);c.closePath();c.fill()
-      })
-    }
-    c.fillStyle='#fff0c9';c.fillRect(0,265,w,55);c.fillStyle=pal[3]
-    c.font='bold 14px monospace';c.textAlign='center'
-    c.fillText('S U N S H I N E',128,294)
-  },256,320)
+  return surface((c,w,h)=>poster(c,w,h,id,variation),480,600)
 }
 // Local +z faces the street. All pieces sharing a finish are baked into one draw.
 export function createShop(id){
@@ -310,8 +291,8 @@ export function createShop(id){
     box(-2.45,.549,-.92,1.517,1.021,.95,wood,inner)
     box(-2.45,1.109,-.92,1.6,.099,1.052,s.trim,inner)
     for(let i=0;i<3;i++){
-      box(-2.178,1.223+i*.114,-.808,.561,.104,.359,pick([s.shade,s.accent,wood]),inner,0,i*.12)
-      box(-2.178,1.223+i*.114,-.808,.52,.065,.367,ivory,inner,0,i*.12)
+      box(-2.178,1.223+i*.114,-1.171,.561,.104,.359,pick([s.shade,s.accent,wood]),inner,0,i*.12)
+      box(-2.178,1.223+i*.114,-1.171,.52,.065,.367,ivory,inner,0,i*.12)
     }
     cylinder(-2.871,1.191,-.944,.145,.067,gold,'y',16,metal)
     cylinder(-2.871,1.452,-.944,.021,.547,gold,'y',8,metal)
@@ -321,6 +302,7 @@ export function createShop(id){
     box(2.17*k,2.45,-3.077,1.61,1.979,.128,wood,inner)
     face(2.17*k,2.45,-3.003,1.474,1.847,prints[k<0?0:1])
   }
+  dressShop({s,tech,press,library,at,box,cylinder,ball,beam,face,inner,metal,bulb,gold,dark,wood,ivory,badge})
   for(const [mat,list] of pieces){
     const combined=mergeGeometries(list)
     if(!combined)throw new Error('Incompatible shop geometry')
