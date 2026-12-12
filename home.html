@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="version" content="1.0.0">
+<title>Sunshine · AI 产品与开发手记 · V1.0 体验版</title>
+<meta name="description" content="我是 Sunshine。我设计和开发 AI 产品。翻阅 Sfumato AI 的图文、查看 Valet 的运行记录，或在 3D 小镇里看看它们。">
+<meta name="theme-color" content="#f5f1e6">
+<link rel="stylesheet" href="site.css">
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16.5 7.5-2.7 6.3-6.3 2.7 2.7-6.3Z"/></symbol>
+<symbol id="home" viewBox="0 0 32 32"><path d="m16 2 13 7v14l-13 7-13-7V9Zm0 28V16L3 9m13 7 13-7M9 6l13 7v6M9 23v-5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M3 5q4-2 9 1 5-3 9-1v15q-5-2-9 1-5-3-9-1Zm9 1v15"/></symbol>
+<symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8M6 8l2.5 2.5L6 13m5 0h4"/></symbol>
+<symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6zM5 11h1m3 5h6m-6 2h4"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M20 4l-2.2 2.2M6.2 17.8 4 20"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .6 6M4 4v6h6"/></symbol>
+<symbol id="cat" viewBox="0 0 24 24"><path d="M3 12V4l6 3q3-1 6 0l6-3v8c3 12-21 12-18 0ZM8 12v1m8-1v1m-5 2h2"/></symbol>
+<symbol id="merge" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9c0-3-2-4-4-4h-3m3-3-3 3 3 3"/></symbol>
+</defs></svg>
+
+<div id="landing">
+<header class="page head">
+<a class="brand" href="#top" aria-label="Sunshine 主页"><i data-icon="home"></i><img src="assets/name.svg" alt="Sunshine"></a>
+<nav aria-label="主页导航"><a href="#work">作品</a><a href="#notes">手记</a><a href="#open">开源</a><a href="#about">关于</a></nav>
+<a class="git link" href="https://github.com/sunshine-lang">GitHub <i data-icon="out"></i></a>
+</header>
+<main>
+<section class="page intro">
+<div class="lead">
+<div class="who"><img src="assets/person.jpg" alt="">你好，我是 Sunshine</div>
+<h1>把 AI 想法做成<br><span>用得上的产品</span><b>。</b></h1>
+<p>我自己画界面、写代码。最近在做图文创作工具 <strong>Sfumato AI</strong> 和 Agent 工作台 <strong>Valet</strong>。</p>
+<div class="buttons"><a class="cta" href="index.html"><i data-icon="home"></i>去小镇散步</a><a class="link" href="#work">看作品 <i data-icon="down"></i></a></div></div>
+<a href="index.html" class="studio-cover" aria-label="前往海滨小镇"><img src="assets/workroom.png" width="1320" height="1200" alt="Sunshine 工作室的微缩模型。窗边是电脑，右边是印刷机，橘猫睡在地毯上。"></a>
+</section>
+<div class="content">
+<section id="work" class="page work">
+<div class="section-title"><h2>代表作品</h2><a class="link" href="https://github.com/sunshine-lang?tab=repositories">所有仓库 <i data-icon="out"></i></a></div>
+<div class="projects">
+<button class="project" data-open="sfumato"><span class="stage book"><img src="assets/token.webp" alt=""><img src="assets/generation.webp" alt=""><img src="assets/cover.webp" alt="Sfumato 图解大模型的三张成品"></span>
+<strong>Sfumato AI</strong><small>把长文和笔记排成知识图文。这里有三张插画，讲的是大模型如何一步步生成回答。</small><span class="go">翻看图文 <i data-icon="next"></i></span></button>
+<button class="project" data-open="valet"><span class="stage computer"><span class="window"><span class="winhead"><i></i><i></i><i></i><b>Valet　/　运行记录</b></span><span class="rowlog"><i data-icon="monitor"></i>模型调用 <em>qwen3.8-flash</em></span><span class="rowlog active"><i data-icon="compass"></i>工具调用 <em>slow_task</em></span><code>“seconds”　 2<br>“label”　　 “模拟任务”</code><span class="rowlog"><i data-icon="monitor"></i>模型调用 <em>qwen3.8-flash</em></span></span></span>
+<strong>Valet</strong><small>Agent 调用了什么工具，传了哪些参数？打开这次两秒的模拟任务，看看实际运行记录。</small><span class="go">看运行记录 <i data-icon="next"></i></span></button>
+</div>
+<div class="smallwork">其他作品 <a href="https://github.com/sunshine-lang/geo-ai-skillkit">GEO AI SkillKit ↗</a><a href="https://github.com/sunshine-lang/dsh-plugins">DSH Plugins ↗</a></div>
+</section>
+<div class="page columns">
+<section id="notes"><h2>开发手记</h2>
+<div id="articles">
+<a class="item" href="https://zhuanlan.zhihu.com/p/2110164148298453286" target="_blank" rel="noreferrer"><time>2026.11.29</time><b>接口跑通以后，我怎么判断 AI 交出来的东西能不能用？</b><i data-icon="out"></i></a>
+<a class="item" href="https://zhuanlan.zhihu.com/p/2109235855957279345" target="_blank" rel="noreferrer"><time>2026.11.26</time><b>从一次试译说起，我在智慧制造软件本地化项目里做了什么</b><i data-icon="out"></i></a>
+</div></section>
+<section id="open"><h2>开源贡献</h2><div>
+<a class="item" href="https://github.com/bytedance/deer-flow/pull/5092"><time>DeerFlow　#5092</time><b>查看任务进度时，避免意外中断任务或触发回滚</b><i data-icon="out"></i></a>
+<a class="item" href="https://github.com/bytedance/deer-flow/pull/5041"><time>DeerFlow　#5041</time><b>让脚本用个人令牌调用 API，用户可以随时撤销授权</b><i data-icon="out"></i></a></div></section>
+</div>
+<section class="page bio" id="about"><img alt="Sunshine 的插画头像" src="assets/avatar.jpg"><div><h2>关于我</h2><p>我从 AI 研发做起，做过模型推理评测，也参与过企业 AI 应用交付。现在做产品，我习惯拿手边的真实任务试一遍，再把遇到的问题和解决办法写下来。</p><a class="link" href="mailto:xiaoyd7up@gmail.com">xiaoyd7up@gmail.com <i data-icon="out"></i></a></div><a class="link" href="index.html">去小镇散步 <i data-icon="next"></i></a></section>
+</div></main><footer class="page"><span>© 2026 Sunshine · V1.0 体验版</span><a href="#top">回到顶部 ↑</a></footer></div>
+
+<dialog id="valet" aria-label="Valet 运行记录"><form method="dialog" class="bar">Valet · 运行记录<button class="close" aria-label="关闭"><i data-icon="x"></i></button></form>
+<div class="inside"><h2>怎么确认 Agent 传对了参数？</h2><p>我让 Agent 模拟一个两秒的慢任务。这次运行总共用了 2.24 秒。要确认它给工具传了什么，就得打开实际记录。</p>
+<details><summary>第一次调用模型</summary><p>运行记录显示，模型接收了 424 个 Token，输出了 11 个。</p></details>
+<details open><summary>调用工具　slow_task</summary><p>下面这段截图里，seconds 的值是 2，label 是「模拟任务」。</p><figure class="detail"><img src="assets/valet.png" alt="工具输入的参数"></figure></details>
+<details><summary>再次调用模型</summary><p>第二次模型调用成功，这次运行正常结束。</p></details>
+<details><summary>查看完整截图</summary><a href="assets/valet.png" target="_blank"><img class="trace" src="assets/valet.png" alt="查看运行详情原图"></a></details>
+<a class="link" href="https://github.com/sunshine-lang/Valet">在 GitHub 看 Valet <i data-icon="out"></i></a></div></dialog>
+<dialog id="sfumato" aria-label="Sfumato AI 图文"><form method="dialog" class="bar">Sfumato AI · 图文选页<button class="close" aria-label="关闭"><i data-icon="x"></i></button></form>
+<div class="read"><div class="paper"><img id="plate" src="assets/cover.webp" alt="大模型图文封面"></div><div class="inside"><h2 id="heading"></h2><p id="caption"></p><div class="turn"><button id="previous" aria-label="上一页">←</button><span aria-live="polite" id="counter"></span><button id="following" aria-label="下一页">→</button></div>
+<a class="link" href="https://github.com/sunshine-lang/sfumatoAI-writing-skill">看图文制作方法 <i data-icon="out"></i></a></div></div></dialog>
+
+<script src="common.js"></script></body></html>

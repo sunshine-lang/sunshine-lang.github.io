@@ -1,0 +1,109 @@
+html,body{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html{scroll-behavior:auto}
+body{background:#bedfed;--ink:#173c40;--sheet:#fffdf3;--shadow:0 2px 3px #34241326,0 7px 22px #2b241b1f}
+#game,#world,#hud,#loading{position:fixed;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none}
+#world{display:block;cursor:grab;outline:none}
+#world:active{cursor:grabbing}
+#hud{pointer-events:none;--gap:clamp(16px,2vw,36px)}
+#hud button,#hud a,#stick{pointer-events:auto}
+#loading{display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;background:#faf6e9;color:#183844;padding:24px}
+#loading img{width:min(280px,64vw)}
+#loading a{font-size:14px;color:#904228;text-decoration:underline}
+.gamehead{position:absolute;inset:var(--gap) var(--gap) auto;display:flex;justify-content:space-between;align-items:flex-start;z-index:4}
+.sheet,.action,#trip button,#toast{background:#fffdf3f5;box-shadow:var(--shadow);border:1px solid #fffdf3;color:var(--ink);border-radius:32px;line-height:1.35}
+.sheet:hover,.sheet:focus-visible,.back-start:hover{background:white;color:#a34822}
+.badge,.hudbtn,.top-actions,.action,#trip button,.back-start,#tips,#tips span{display:flex;align-items:center}
+.badge{padding:11px 22px 10px 12px;gap:10px;border-radius:18px;text-align:left}
+.sunrise{width:42px;height:42px}
+.badge img{width:111px}
+.badge small{display:block;font-size:12px;margin-top:3px;letter-spacing:.1em}
+.top-actions{gap:10px}
+.hudbtn{height:45px;padding:0 17px;gap:7px;font-weight:600;font-size:14px}
+.hudbtn svg{width:19px;height:19px}
+.top-actions a{color:white;background:#123f40;border-color:#164442}
+.top-actions a:hover{color:white;background:#215254}
+#minimap{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;bottom:var(--gap);left:var(--gap);width:146px;height:146px;border-radius:50%;padding:5px}
+#radar{width:100%;height:100%;border-radius:50%}
+#progress{position:absolute;bottom:0;color:#fffdf1;background:#163f40;line-height:1.5;border-radius:18px;padding:3px 12px;font:600 12px/1.5 system-ui;white-space:nowrap}
+#tips{position:absolute;bottom:calc(var(--gap) + 12px);left:50%;transform:translateX(-50%);gap:19px;padding:10px 18px;font-size:13px;white-space:nowrap;transition:opacity .45s}
+#tips span{gap:6px}
+#tips.used{opacity:0;visibility:hidden}
+kbd{background:#e7e8dc;border-radius:5px;padding:3px 6px;font:600 12px/1.3 Menlo,monospace}
+#help{position:absolute;bottom:var(--gap);right:var(--gap);width:42px;height:42px;font:700 21px/1 Georgia}
+#landmarks{position:absolute;inset:0;overflow:hidden}
+.landmark{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:7px 12px;border-radius:30px;gap:6px;background:var(--t);color:white;font-size:14px;font-weight:650;box-shadow:0 2px 6px #241a1836;border:1.5px solid #fff8e3;will-change:transform}
+.landmark:hover,.landmark:focus-visible{color:white;filter:brightness(1.13);box-shadow:0 0 0 4px #ffffff85}
+.landmark:after{content:"";position:absolute;top:100%;height:10px;width:10px;transform:translateY(-5px) rotate(45deg);background:var(--t);border:solid #fff8e3;border-width:0 1.5px 1.5px 0}
+.landmark svg{width:17px;height:17px}
+.landmark.seen:before{content:"✓";font-size:11px}
+#trip,#prompt,#toast{position:absolute;left:50%;transform:translateX(-50%);z-index:5}
+#trip{top:var(--gap)}
+#trip button,.action{padding:11px 19px;gap:11px;font-weight:600;white-space:nowrap;background:#113f40f5;color:white;font-size:15px;border-color:#ffffff77}
+#trip button:hover,.action:hover{background:#155957}
+#trip svg:last-child{width:16px;height:16px}
+#prompt{bottom:10vh}#prompt .action{font-size:16px;padding:13px 22px}
+.action kbd{background:#fff8db;color:#204144;min-width:24px}
+#toast{top:calc(var(--gap) + 62px);padding:10px 19px;font-size:14px;text-align:center;width:max-content;max-width:80%}
+#map{width:min(930px,93vw)}
+.atlas{display:grid;grid-template-columns:55% 45%;align-items:center}
+.chart{background:#9bd4d9;align-self:stretch;display:grid;align-items:center}
+#chart{display:block;width:100%;cursor:pointer}
+.maptext{padding:20px 30px}
+.maptext h2{font-size:25px}
+.maptext p{font-size:14px;line-height:1.6;color:#476260;margin:7px 0 15px}
+#destinations button{display:flex;align-items:center;width:100%;padding:10px 0;gap:12px;border-top:1px solid #153a3827;font-size:15px;text-align:left}
+#destinations b{font-weight:600;display:block}
+#destinations small{display:block;color:var(--soft);font-size:13px}
+#destinations em{margin-left:auto;font:500 13px system-ui;white-space:nowrap}
+#destinations i{display:grid;place-items:center;border-radius:50%;width:28px;height:28px;color:white;background:var(--t);font:600 14px Georgia}
+.back-start{padding:12px 0 1px;gap:8px;font-weight:550;color:#a04323;font-size:14px}
+#controls,#library,#pier,#tower{width:min(92vw,632px)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:14px 21px;margin-bottom:28px}
+dt{font-weight:650}dd{margin:0}.face{width:100px;border-radius:14px;float:right;transform:rotate(4deg);margin-left:24px}
+#stick,#touchBtns{display:none}
+@media(max-width:960px){
+ #tips{gap:12px;font-size:12px;padding:9px 14px}#minimap{width:108px;height:108px}
+ #trip{top:90px}#toast{top:144px}.hudbtn{padding:0 15px}.landmark{font-size:12px}
+}
+@media(max-width:760px),(pointer:coarse){
+ #hud{--gap:14px}
+ .top-actions{gap:7px}.hudbtn{height:39px;padding:0 10px;font-size:13px;gap:4px}.hudbtn span{display:none}
+ .badge{padding:9px 12px;gap:6px;border-radius:14px}.badge img{width:84px}.badge small{font-size:11px}.sunrise{display:none}
+ #minimap{top:calc(var(--gap) + 69px);left:var(--gap);bottom:auto;width:86px;height:86px;padding:3px}#progress{font-size:10px;bottom:-8px;padding:2px 8px}
+ #tips{display:none}#help{right:var(--gap);top:65px;width:35px;height:35px;font-size:18px}
+ #stick{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:23px;width:111px;height:111px;border-radius:60px;display:grid;place-items:center;border:2px solid #fff8e2ae;background:#16373728;touch-action:none;box-shadow:inset 0 0 20px #17333224}
+ #stick div{height:46px;width:46px;border-radius:50%;background:#fffdf2df;border:2px solid white;box-shadow:var(--shadow)}
+ #touchBtns{display:flex;align-items:flex-end;position:absolute;right:21px;bottom:max(36px,env(safe-area-inset-bottom));gap:9px}
+ #touchBtns button{display:grid;place-items:center;width:48px;height:48px;font-size:16px;font-weight:700;touch-action:none}
+ #touchBtns #jump{width:62px;height:62px;margin-bottom:24px}
+ #run[aria-pressed=true]{background:#163f40;color:white}
+ #prompt{bottom:159px}#prompt .action{font-size:14px;padding:12px 17px}.action kbd{display:none}
+ #trip{top:76px}#trip button{padding:10px 14px;font-size:12px;gap:4px}
+ #toast{font-size:13px;top:190px;max-width:72vw}
+ .landmark{font-size:12px;padding:5px 9px;gap:4px}.landmark svg{width:13px;height:13px}
+}
+@media(max-width:650px){
+ .atlas{display:block}.chart{height:min(58vw,30svh);justify-content:center}
+ #chart{height:min(58vw,30svh);width:min(58vw,30svh)}
+ .maptext{padding:14px 17px}.maptext h2{font-size:20px}.maptext p{font-size:13px;margin:2px 0 9px}
+ #destinations button{padding:7px 0;font-size:14px;gap:10px}
+ #destinations small{font-size:12px}#destinations i{width:25px;height:25px}
+ dd,dt{font-size:14px}dl{gap:9px 14px}.face{width:77px}
+}
+@media(max-height:540px) and (pointer:coarse){
+ #stick{height:92px;width:92px}#minimap{width:65px;height:65px}#prompt{bottom:29px}#trip{top:14px}#toast{top:83px}
+}
+
+
+.overlook #stick,.overlook #touchBtns,.overlook #view{display:none}
+.overlook #prompt{bottom:7vh}
+.overlook #act kbd{display:inline-block}
+@media(max-width:650px){.overlook #act kbd{display:none}}
+
+
+#tips span.mobilehelp{display:none}
+@media (min-height:620px) and (max-width:760px),(pointer:coarse) and (min-height:620px){
+ #tips:not(.used){display:flex;bottom:calc(18% + 17px);font-size:12px;padding:7px 12px;pointer-events:none}
+ #tips span{display:none}#tips span.mobilehelp{display:inline}
+}
+@media(max-width:740px){#map .bar{min-height:45px}}

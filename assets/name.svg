@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="58 122 584 140"><g id="lettering" fill="#1a3544" transform="translate(61 139) scale(.943 1.125)">
+    <path d="M76 8C66 4 55 0 41 0C17 0 3 12 3 31C3 47 14 55 33 62L43 66C55 71 61 75 61 84C61 93 53 100 40 100C23 100 14 89 8 70H1L3 100Q19 107 40 107C65 107 82 96 82 74C82 58 72 49 51 41L38 36C25 31 22 27 22 20C22 11 29 6.5 40 6.5Q61 6.5 69 32H76Z"/>
+    <path transform="translate(85)" d="M1 36L30 32V81Q30 95 41 95Q48 95 55 87V48Q55 42 46 41V36L76 32V90Q76 96 85 97V102L56 106V94Q45 107 30 107Q9 107 9 84V48Q9 42 1 41Z"/>
+    <path id="n" transform="translate(172)" d="M0 37L29 31V45Q39 31 55 31Q75 31 75 54V92Q75 99 84 100V105H46V100Q54 99 54 93V58Q54 43 44 43Q36 43 30 51V92Q30 99 38 100V105H0V100Q9 99 9 92V51Q9 44 0 43Z"/>
+    <path transform="translate(260)" d="M53 35L54 54H48C45 43 39 37 30 37Q19 37 19 45C19 51 24 54 36 58C51 63 59 68 59 82C59 98 46 107 28 107Q15 107 3 102L2 80H8C11 92 18 101 29 101Q42 101 42 91C42 85 37 82 26 79C11 74 3 69 3 55C3 40 15 31 31 31Q42 31 53 35Z"/>
+    <path transform="translate(324)" d="M0 1L30-4V44Q41 31 55 31Q75 31 75 55V92Q75 99 84 100V105H46V100Q54 99 54 93V58Q54 43 44 43Q36 43 30 51V92Q30 99 38 100V105H0V100Q9 99 9 92V15Q9 8 0 7Z"/>
+    <path transform="translate(412)" d="M1 37L31 32V92Q31 99 40 100V105H1V100Q10 99 10 92V51Q10 44 1 43Z"/>
+    <g transform="translate(433 8) scale(1 .9)" fill="#cf5629">
+      <circle r="10.5"/>
+      <path transform="rotate(0)" d="M-1.6 -13L-1 -21H1L1.6 -13Z"/>
+      <path transform="rotate(30)" d="M-1.6 -13L-1 -18H1L1.6 -13Z"/>
+      <path transform="rotate(60)" d="M-1.6 -13L-1 -21H1L1.6 -13Z"/>
+      <path transform="rotate(90)" d="M-1.6 -13L-1 -18H1L1.6 -13Z"/>
+      <path transform="rotate(120)" d="M-1.6 -13L-1 -21H1L1.6 -13Z"/>
+      <path transform="rotate(150)" d="M-1.6 -13L-1 -18H1L1.6 -13Z"/>
+      <path transform="rotate(180)" d="M-1.6 -13L-1 -21H1L1.6 -13Z"/>
+      <path transform="rotate(210)" d="M-1.6 -13L-1 -18H1L1.6 -13Z"/>
+      <path transform="rotate(240)" d="M-1.6 -13L-1 -21H1L1.6 -13Z"/>
+      <path transform="rotate(270)" d="M-1.6 -13L-1 -18H1L1.6 -13Z"/>
+      <path transform="rotate(300)" d="M-1.6 -13L-1 -21H1L1.6 -13Z"/>
+      <path transform="rotate(330)" d="M-1.6 -13L-1 -18H1L1.6 -13Z"/>
+    </g>
+    <use href="#n" x="285"/>
+    <path transform="translate(544)" d="M68 83C62 98 51 107 34 107C14 107 0 93 0 70C0 47 14 31 36 31C56 31 68 43 68 65H22C22 84 30 94 44 94Q55 94 64 80ZM22 59H47Q47 37 35 37Q24 37 22 59Z" fill-rule="evenodd"/>
+  </g>
+  </svg>

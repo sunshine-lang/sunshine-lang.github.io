@@ -1,27 +1,17 @@
 {
-  "name": "sunshine-portfolio",
+  "name": "sunshine-town",
+  "version": "1.0.0",
   "private": true,
-  "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "node build.mjs && esbuild src/main.js --bundle --format=iife --platform=browser --target=es2020 --minify --legal-comments=inline --outfile=dist/assets/world.js",
+    "dev": "npm run build && esbuild src/main.js --bundle --format=iife --platform=browser --target=es2020 --outfile=dist/assets/world.js --servedir=dist --serve=127.0.0.1:5173",
+    "preview": "npm run build && esbuild --servedir=dist --serve=127.0.0.1:4173"
   },
   "dependencies": {
-    "framer-motion": "^12.38.0",
-    "lucide-react": "^0.468.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "three": "0.187.0"
   },
   "devDependencies": {
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.0.5",
-    "autoprefixer": "^10.5.4",
-    "postcss": "^8.5.26",
-    "tailwindcss": "^3.4.17",
-    "typescript": "^5.9.3",
-    "vite": "^8.2.1"
+    "esbuild": "0.28.2"
   }
 }
